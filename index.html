@@ -78,12 +78,13 @@
           </div>
           <div>
             <div class="flex items-center gap-1.5">
-              <h1 class="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">
-                Controle <span class="text-indigo-600">2027</span>
+              <h1 class="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base whitespace-nowrap">
+                Gestão <span class="text-indigo-600">de Contas</span>
               </h1>
               <span id="user-name" class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700"></span>
             </div>
-            <p id="sync-status" class="text-[11px] font-medium text-slate-500">Sincronizado em tempo real</p>
+            <p id="live-date-label" class="text-[11px] font-semibold text-slate-700"></p>
+            <p id="sync-status" class="text-[10px] font-medium text-slate-400">Sincronizado em tempo real</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5">
@@ -2038,7 +2039,39 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
       showToast('✓ Enviado no chat e notificado');
     });
 
-    window.addEventListener('DOMContentLoaded', bootAuthenticatedSession);
+    function formatTodayLongPT() {
+      const now = new Date();
+      const day = now.getDate();
+      const month = MESES[now.getMonth()];
+      const year = now.getFullYear();
+      return `${day} de ${month} ${year}`;
+    }
+
+    function updateLiveDateHeader() {
+      const el = document.getElementById('live-date-label');
+      if (el) el.textContent = formatTodayLongPT();
+    }
+
+    function scheduleMidnightDateRefresh() {
+      updateLiveDateHeader();
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1, 0);
+      const msUntilMidnight = Math.max(1000, nextMidnight.getTime() - now.getTime());
+      setTimeout(() => {
+        updateLiveDateHeader();
+        checkDueAndLateNotifications();
+        scheduleMidnightDateRefresh();
+      }, msUntilMidnight);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) updateLiveDateHeader();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      scheduleMidnightDateRefresh();
+      bootAuthenticatedSession();
+    });
   </script>
 </body>
 </html>
