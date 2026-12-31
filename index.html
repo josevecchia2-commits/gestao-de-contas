@@ -450,6 +450,8 @@
     let currentProfile = null;
     let realtimeChannel = null;
     let isRemoteSyncing = false;
+    let sharedSaveTimer = null;
+    let isLoadingSharedState = false;
 
     const isAdmin = () => currentProfile && currentProfile.role === 'admin';
 
@@ -865,6 +867,10 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (isAdmin() && !isLoadingSharedState) {
+          clearTimeout(sharedSaveTimer);
+          sharedSaveTimer = setTimeout(() => saveSharedState(), 500);
+        }
         return true;
       } catch {
         showToast('⚠️ Espaço cheio! Remova ou use imagens menores.');
@@ -872,9 +878,58 @@
       }
     }
 
+    async function loadSharedState() {
+      if (!currentProfile) return;
+      const { data, error } = await sb.from('app_shared_state').select('data').eq('id', 1).maybeSingle();
+      if (error) {
+        showToast('Aviso: dados compartilhados ainda não disponíveis.');
+        return;
+      }
+      if (data?.data) {
+        isLoadingSharedState = true;
+        try {
+          const shared = data.data;
+          if (Array.isArray(shared.categories)) state.categories = shared.categories;
+          if (Array.isArray(shared.people)) state.people = shared.people;
+          if (Array.isArray(shared.personLoans)) state.personLoans = shared.personLoans;
+          saveState();
+        } finally { isLoadingSharedState = false; }
+      } else if (isAdmin()) {
+        await saveSharedState();
+      }
+    }
+
+    async function saveSharedState() {
+      if (!isAdmin() || isLoadingSharedState) return;
+      const payload = {
+        id: 1,
+        data: {
+          categories: state.categories || [],
+          people: state.people || [],
+          personLoans: state.personLoans || []
+        },
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sb.from('app_shared_state').upsert(payload, { onConflict: 'id' });
+      if (error) {
+        const el = document.getElementById('sync-status');
+        if (el) el.textContent = 'Erro ao sincronizar cadastros';
+        console.error('Falha ao salvar cadastros compartilhados:', error.message);
+      }
+    }
+
     /*************************************************************************
-     * 2B. SINCRONIZAÇÃO COM SUPABASE (transactions)
+     * 2B. SINCRONIZAÇÃO COM SUPABASE (transactions; requer installment e due_date_label)
      *************************************************************************/
+    function isUuid(value) {
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value || ''));
+    }
+
+    function dateForDatabase(value) {
+      const v = String(value || '').trim();
+      return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+    }
+
     function mapDbRowToLocal(row) {
       const m = Number(row.month || 1) - 1;
       const year = Number(row.year || 2027);
@@ -887,162 +942,147 @@
         tipo: row.kind === 'income' ? 'receita' : 'despesa',
         banco: row.category || 'Outros',
         desc: row.description || '',
-        parcela: row.parcela || '',
-        data: row.due_date || row.data || '',
+        parcela: row.installment || '',
+        data: row.due_date_label || row.due_date || '',
         valor: Number(row.amount || 0),
         obs: row.obs || '',
-        status: (() => {
-          const s = String(row.status || '').toLowerCase();
-          if (s === 'pago' || s === 'paid') return 'pago';
-          if (s === 'atrasado' || s === 'overdue' || s === 'late') return 'atrasado';
-          return 'pendente';
-        })()
+        status: normalizeStatus(row.status)
       };
+    }
+
+    function transactionPayload(scope, item) {
+      const ownerRole = scope === 'mes' ? 'admin' : (item.personId || scope.replace('person:', ''));
+      const monthIndex = Number(item.mes || 0);
+      return {
+        owner_role: ownerRole,
+        kind: item.tipo === 'receita' ? 'income' : 'expense',
+        category: item.banco || 'Outros',
+        description: item.desc || '',
+        installment: item.parcela || '',
+        due_date: dateForDatabase(item.data),
+        due_date_label: dateForDatabase(item.data) ? null : (String(item.data || '').trim() || null),
+        obs: item.obs || '',
+        amount: Number(item.valor || 0),
+        month: (monthIndex % 12) + 1,
+        year: 2027 + Math.floor(monthIndex / 12),
+        status: toDbStatus(item.status || 'pendente')
+      };
+    }
+
+    async function persistTransaction(scope, item) {
+      if (!isAdmin() || !item) return false;
+      const payload = transactionPayload(scope, item);
+      let query;
+      if (isUuid(item.id)) query = sb.from('transactions').update(payload).eq('id', item.id).select().single();
+      else query = sb.from('transactions').insert(payload).select().single();
+      const { data, error } = await query;
+      if (error) {
+        document.getElementById('sync-status').textContent = 'Falha ao sincronizar';
+        showToast('Erro Supabase: ' + error.message);
+        return false;
+      }
+      if (data?.id) item.id = data.id;
+      saveState();
+      document.getElementById('sync-status').textContent = 'Sincronizado';
+      return true;
     }
 
     async function syncFromSupabase() {
       if (!currentProfile) return;
-      document.getElementById('sync-status').textContent = 'Atualizando...';
+      const statusEl = document.getElementById('sync-status');
+      if (statusEl) statusEl.textContent = 'Atualizando...';
       const { data, error } = await sb.from('transactions').select('*').order('created_at', { ascending: true });
       if (error) {
-        document.getElementById('sync-status').textContent = 'Erro ao sincronizar: ' + error.message;
+        if (statusEl) statusEl.textContent = 'Erro ao sincronizar: ' + error.message;
         renderDueDateAlerts();
         return;
       }
       isRemoteSyncing = true;
-      const rows = data || [];
-      const sig = (it) => `${it.mes}|${String(it.banco || '').trim().toLowerCase()}|${String(it.desc || '').trim().toLowerCase()}|${Number(it.valor || 0).toFixed(2)}`;
-
-      const mergeRemote = (localArr, remoteArr) => {
-        const orderedKeys = [];
-        const map = new Map();
-        localArr.forEach((it) => {
-          orderedKeys.push(it.id);
-          map.set(it.id, { ...it });
-        });
-        remoteArr.forEach((rem) => {
-          if (map.has(rem.id)) {
-            const prev = map.get(rem.id);
-            const isGenericDbDesc = /^(parcelado|empréstimo|emprestimo|compras avulsas)/i.test(String(rem.desc || '').trim());
-            map.set(rem.id, {
-              ...prev,
-              status: rem.status,
-              valor: Number.isFinite(rem.valor) ? rem.valor : prev.valor,
-              desc: (!isGenericDbDesc && rem.desc) ? rem.desc : (prev.desc || rem.desc || ''),
-              banco: prev.banco || rem.banco || 'Outros'
-            });
-            return;
-          }
-          const remSig = sig(rem);
-          let matchedKey = null;
-          for (const [k, v] of map.entries()) {
-            if (!/^[0-9a-f]{8}-/i.test(String(k)) && sig(v) === remSig) {
-              matchedKey = k;
-              break;
+      try {
+        const rows = data || [];
+        const sig = (it) => `${it.mes}|${String(it.banco || '').trim().toLowerCase()}|${String(it.desc || '').trim().toLowerCase()}|${Number(it.valor || 0).toFixed(2)}`;
+        const mergeRemote = (localArr, remoteArr) => {
+          const localById = new Map((localArr || []).map(it => [String(it.id), { ...it }]));
+          const result = [];
+          const usedLocal = new Set();
+          for (const rem of remoteArr) {
+            const prev = localById.get(String(rem.id));
+            if (prev) {
+              usedLocal.add(String(rem.id));
+              result.push({ ...prev, ...rem,
+                data: rem.data || prev.data || '',
+                parcela: rem.parcela || prev.parcela || '',
+                obs: rem.obs || prev.obs || '',
+                personId: prev.personId || rem.personId
+              });
+              continue;
             }
+            const match = (localArr || []).find(it => !isUuid(it.id) && !usedLocal.has(String(it.id)) && sig(it) === sig(rem));
+            if (match) {
+              usedLocal.add(String(match.id));
+              result.push({ ...match, ...rem,
+                data: rem.data || match.data || '',
+                parcela: rem.parcela || match.parcela || '',
+                obs: rem.obs || match.obs || ''
+              });
+            } else result.push(rem);
           }
-          if (matchedKey) {
-            const prev = map.get(matchedKey);
-            const idx = orderedKeys.indexOf(matchedKey);
-            if (idx !== -1) orderedKeys[idx] = rem.id;
-            map.delete(matchedKey);
-            map.set(rem.id, {
-              ...prev,
-              id: rem.id,
-              status: rem.status,
-              parcela: prev.parcela || rem.parcela || '',
-              data: prev.data || rem.data || '',
-              obs: prev.obs || rem.obs || '',
-              banco: prev.banco || rem.banco || 'Outros'
-            });
-          } else {
-            orderedKeys.push(rem.id);
-            map.set(rem.id, rem);
+          return result;
+        };
+
+        const adminRows = rows.filter(r => r.owner_role === 'admin').map(mapDbRowToLocal);
+        const milenaRows = rows.filter(r => r.owner_role === 'milena').map(mapDbRowToLocal);
+        const gabiRows = rows.filter(r => r.owner_role === 'gabi').map(mapDbRowToLocal);
+        if (isAdmin()) {
+          state.mesItems = mergeRemote(state.mesItems, adminRows);
+          state.personItems = [
+            ...mergeRemote(state.personItems.filter(x => x.personId === 'milena'), milenaRows),
+            ...mergeRemote(state.personItems.filter(x => x.personId === 'gabi'), gabiRows),
+            ...state.personItems.filter(x => x.personId && !['milena','gabi'].includes(x.personId))
+          ];
+          // Backfill textual due dates and installment details preserved in the admin's local backup.
+          const rowsToBackfill = [
+            ...state.mesItems.map(it => ({ ...transactionPayload('mes', it), id: it.id })),
+            ...state.personItems.map(it => ({ ...transactionPayload('person:' + it.personId, it), id: it.id }))
+          ].filter(row => isUuid(row.id));
+          if (rowsToBackfill.length) {
+            const { error: backfillError } = await sb.from('transactions').upsert(rowsToBackfill, { onConflict: 'id' });
+            if (backfillError) console.error('Não foi possível completar os detalhes dos lançamentos:', backfillError.message);
           }
-        });
-        return orderedKeys.filter((k) => map.has(k)).map((k) => map.get(k));
-      };
-
-      if (isAdmin()) {
-        if (!state.mesItems || state.mesItems.length === 0) state.mesItems = buildMesesInitial();
-        const hasGabi = state.personItems.some((x) => x.personId === 'gabi');
-        const hasMilena = state.personItems.some((x) => x.personId === 'milena');
-        if (!hasGabi) state.personItems = [...state.personItems, ...buildGabiInitial()];
-        if (!hasMilena) state.personItems = [...state.personItems, ...buildMilenaInitial()];
-
-        if (rows.length > 0) {
-          const dbPerson = rows.filter((r) => r.owner_role === 'milena' || r.owner_role === 'gabi').map(mapDbRowToLocal);
-          const dbMes = rows.filter((r) => r.owner_role === 'admin').map(mapDbRowToLocal);
-          if (dbPerson.length > 0) state.personItems = mergeRemote(state.personItems, dbPerson);
-          if (dbMes.length > 0) state.mesItems = mergeRemote(state.mesItems, dbMes);
+        } else {
+          const pid = currentProfile.role;
+          const remote = pid === 'milena' ? milenaRows : gabiRows;
+          const ownLocal = state.personItems.filter(x => x.personId === pid);
+          state.personItems = [
+            ...state.personItems.filter(x => x.personId !== pid),
+            ...mergeRemote(ownLocal, remote)
+          ];
         }
-      } else {
-        const pid = currentProfile.role;
-        const fallback = pid === 'milena' ? buildMilenaInitial() : buildGabiInitial();
-        const mapped = rows.filter((r) => r.owner_role === pid).map(mapDbRowToLocal);
-        const currentLocal = state.personItems.filter((x) => x.personId === pid);
-        const base = currentLocal.length > 0 ? currentLocal : fallback;
-        const otherPeople = state.personItems.filter((x) => x.personId !== pid);
-        const mergedPid = mapped.length > 0 ? mergeRemote(base, mapped) : base;
-        if (pid === 'milena') {
-          const seedMap = new Map(fallback.map((x) => [sig(x), x]));
-          mergedPid.forEach((it) => {
-            const s = seedMap.get(sig(it));
-            if (s && /^(parcelado|empréstimo|emprestimo|compras avulsas)/i.test(String(it.desc || '').trim())) {
-              it.desc = s.desc;
-              it.parcela = it.parcela || s.parcela;
-            }
-          });
-        }
-        state.personItems = [...otherPeople, ...mergedPid];
+        saveState();
+      } finally {
+        isRemoteSyncing = false;
       }
-      saveState();
-      isRemoteSyncing = false;
-      document.getElementById('sync-status').textContent = 'Sincronizado em tempo real';
+      if (statusEl) statusEl.textContent = 'Sincronizado';
       render();
     }
 
     async function pushTransactionToSupabase(scope, item) {
-      if (!isAdmin() || isRemoteSyncing) return;
-      const ownerRole = scope === 'mes' ? 'admin' : scope.replace('person:', '');
-      const year = 2027 + Math.floor(Number(item.mes || 0) / 12);
-      const month = (Number(item.mes || 0) % 12) + 1;
-      const payload = {
-        owner_role: ownerRole,
-        kind: item.tipo === 'receita' ? 'income' : 'expense',
-        category: item.banco || 'Outros',
-        description: item.desc,
-        amount: Number(item.valor),
-        month,
-        year,
-        status: toDbStatus(item.status || 'pendente')
-      };
-      const { data, error } = await sb.from('transactions').insert(payload).select().single();
-      if (error) {
-        showToast('Salvo local (aviso Supabase: ' + error.message + ')');
-      } else if (data && data.id) {
-        item.id = data.id;
-        item.dbId = data.id;
-        saveState();
-      }
+      return persistTransaction(scope, item);
     }
 
     function subscribeRealtime() {
       if (realtimeChannel) sb.removeChannel(realtimeChannel);
-      realtimeChannel = sb
-        .channel('tx-live-2027')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, (payload) => {
-          if (payload.eventType === 'DELETE' && payload.old && payload.old.id) {
-            const delId = payload.old.id;
-            state.personItems = state.personItems.filter((x) => x.id !== delId);
-            state.mesItems = state.mesItems.filter((x) => x.id !== delId);
-            saveState();
-            render();
-            return;
-          }
-          syncFromSupabase();
+      realtimeChannel = sb.channel('tx-live-2027')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, () => {
+          if (!isRemoteSyncing) syncFromSupabase();
         })
-        .subscribe();
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'app_shared_state' }, () => {
+          if (!isAdmin()) loadSharedState();
+        })
+        .subscribe((status) => {
+          const el = document.getElementById('sync-status');
+          if (el && status === 'SUBSCRIBED') el.textContent = 'Conectado · sincronização ativa';
+        });
     }
 
     /*************************************************************************
@@ -1063,53 +1103,16 @@
     }
 
     async function setItemStatus(scope, id, nextStatus) {
+      if (!isAdmin()) return;
       const list = scope === 'mes' ? state.mesItems : state.personItems;
       const item = list.find((x) => x.id === id);
       if (!item) return;
-      const cleanStatus = normalizeStatus(nextStatus);
-      item.status = cleanStatus;
+      item.status = normalizeStatus(nextStatus);
       saveState();
       const labelMap = { pago: '✓ Marcado como pago', atrasado: '⚠️ Marcado como atrasado', pendente: 'Marcado como pendente' };
-      showToast(labelMap[cleanStatus] || 'Status atualizado');
+      showToast(labelMap[item.status] || 'Status atualizado');
       render();
-
-      if (!currentProfile || !isAdmin()) return;
-      const ownerRole = scope === 'mes' ? 'admin' : (item.personId || scope.replace('person:', ''));
-      const year = 2027 + Math.floor(Number(item.mes || 0) / 12);
-      const month = (Number(item.mes || 0) % 12) + 1;
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(item.id));
-
-      if (isUuid) {
-        const { data: updatedRows, error } = await sb.from('transactions').update({ status: toDbStatus(cleanStatus) }).eq('id', item.id).select();
-        if (error) {
-          document.getElementById('sync-status').textContent = 'Erro ao enviar status';
-          showToast('Erro Supabase: ' + error.message);
-        } else if (!updatedRows || updatedRows.length === 0) {
-          document.getElementById('sync-status').textContent = 'Bloqueado por RLS no Supabase';
-          showToast('⚠️ Supabase bloqueou o UPDATE (verifique a RLS policy)');
-        } else {
-          document.getElementById('sync-status').textContent = 'Sincronizado em tempo real';
-        }
-      } else if (isAdmin()) {
-        const { data, error } = await sb.from('transactions').insert({
-          owner_role: ownerRole,
-          kind: item.tipo === 'receita' ? 'income' : 'expense',
-          category: item.banco || 'Outros',
-          description: item.desc,
-          amount: Number(item.valor),
-          month,
-          year,
-          status: toDbStatus(cleanStatus)
-        }).select().single();
-        if (error) {
-          document.getElementById('sync-status').textContent = 'Erro ao enviar status';
-          showToast('Erro Supabase: ' + error.message);
-        } else if (data && data.id) {
-          item.id = data.id;
-          saveState();
-          document.getElementById('sync-status').textContent = 'Sincronizado em tempo real';
-        }
-      }
+      await persistTransaction(scope, item);
     }
 
     async function toggleStatus(scope, id) {
@@ -1125,25 +1128,16 @@
     async function deleteItem(scope, id) {
       if (!isAdmin()) return;
       const list = scope === 'mes' ? state.mesItems : state.personItems;
-      const target = list.find((x) => x.id === id);
-
+      const item = list.find(x => String(x.id) === String(id));
+      if (item && isUuid(item.id)) {
+        const { error } = await sb.from('transactions').delete().eq('id', item.id);
+        if (error) { showToast('Não foi possível excluir no Supabase: ' + error.message); return; }
+      }
       if (scope === 'mes') state.mesItems = state.mesItems.filter((x) => x.id !== id);
       else state.personItems = state.personItems.filter((x) => x.id !== id);
       saveState();
-      showToast('Item excluído');
+      showToast('Item excluído e sincronizado');
       render();
-
-      if (!currentProfile || !target) return;
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(target.id));
-      if (isUuid) {
-        const { error } = await sb.from('transactions').delete().eq('id', target.id);
-        if (error) {
-          document.getElementById('sync-status').textContent = 'Erro ao excluir';
-          showToast('Erro Supabase (DELETE): ' + error.message);
-        } else {
-          document.getElementById('sync-status').textContent = 'Sincronizado em tempo real';
-        }
-      }
     }
 
     function populateScopeOptions() {
@@ -2349,12 +2343,21 @@
         document.getElementById('auth-screen').classList.remove('hidden');
         return;
       }
-      const { data: profile } = await sb.from('profiles').select('*').eq('id', user.id).single();
-      currentProfile = profile || { id: user.id, role: 'admin', nome: user.email };
+      const { data: profile, error: profileError } = await sb.from('profiles').select('*').eq('id', user.id).single();
+      if (profileError || !profile || !['admin', 'milena', 'gabi'].includes(profile.role)) {
+        currentProfile = null;
+        await sb.auth.signOut();
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('auth-screen').classList.remove('hidden');
+        document.getElementById('login-error').textContent = 'Perfil não cadastrado ou sem permissão. Peça ao administrador para conferir seu acesso.';
+        return;
+      }
+      currentProfile = profile;
 
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       applyRoleUI();
+      await loadSharedState();
       render();
       if ('Notification' in window && Notification.permission === 'default') {
         try { await Notification.requestPermission(); } catch {}
@@ -2500,23 +2503,7 @@
             const origSnapshot = { ...it };
             Object.assign(it, { mes: mesNum, tipo, banco, data, desc, parcela, valor, status, obs });
             savedItem = it;
-            const yearMes = 2027 + Math.floor(Number(mesNum || 0) / 12);
-            const monthMes = (Number(mesNum || 0) % 12) + 1;
-            if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(it.id))) {
-              await sb.from('transactions').update({ status: toDbStatus(status), amount: Number(valor), description: desc, category: banco, month: monthMes, year: yearMes }).eq('id', it.id);
-            } else {
-              const { data: ins } = await sb.from('transactions').insert({
-                owner_role: 'admin',
-                kind: tipo === 'receita' ? 'income' : 'expense',
-                category: banco,
-                description: desc,
-                amount: Number(valor),
-                month: monthMes,
-                year: yearMes,
-                status: toDbStatus(status)
-              }).select().single();
-              if (ins && ins.id) it.id = ins.id;
-            }
+            await persistTransaction(scope, it);
             if (applyForward) {
               propagatedCount = await propagateForward(state.mesItems, origSnapshot, it, false);
             }
@@ -2557,23 +2544,7 @@
             const origSnapshot = { ...it };
             Object.assign(it, { mes: mesNum, label, banco, data, desc, parcela, valor, status, obs });
             savedItem = it;
-            const yearPer = 2027 + Math.floor(Number(mesNum || 0) / 12);
-            const monthPer = (Number(mesNum || 0) % 12) + 1;
-            if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(it.id))) {
-              await sb.from('transactions').update({ status: toDbStatus(status), amount: Number(valor), description: desc, category: banco, month: monthPer, year: yearPer }).eq('id', it.id);
-            } else {
-              const { data: ins } = await sb.from('transactions').insert({
-                owner_role: pid,
-                kind: 'expense',
-                category: banco,
-                description: desc,
-                amount: Number(valor),
-                month: monthPer,
-                year: yearPer,
-                status: toDbStatus(status)
-              }).select().single();
-              if (ins && ins.id) it.id = ins.id;
-            }
+            await persistTransaction(scope, it);
             if (applyForward) {
               propagatedCount = await propagateForward(state.personItems, origSnapshot, it, true);
             }
@@ -2612,12 +2583,13 @@
       closeItemModal();
       showToast(id ? (propagatedCount > 0 ? `✓ Atualizado aqui e em +${propagatedCount} mês(es) para frente!` : '✓ Lançamento atualizado!') : '✓ Lançamento adicionado!');
       render();
-      if (!id && savedItem) {
-        const toPush = (scope === 'mes' ? state.mesItems : state.personItems)
-          .filter((x) => x.seriesId && x.seriesId === savedItem.seriesId);
-        for (const rowItem of (toPush.length ? toPush : [savedItem])) {
-          await pushTransactionToSupabase(scope, rowItem);
-        }
+      if (savedItem) {
+        const targetList = scope === 'mes' ? state.mesItems : state.personItems;
+        const series = savedItem.seriesId;
+        const changed = id && applyForward && series
+          ? targetList.filter(x => x.id === savedItem.id || x.seriesId === series)
+          : (id ? [savedItem] : (series ? targetList.filter(x => x.seriesId === series) : [savedItem]));
+        for (const itemToSave of changed) await persistTransaction(scope, itemToSave);
       }
     });
 
