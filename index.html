@@ -395,28 +395,33 @@
     </div>
   </div>
 
-  <!-- Modal Chat Dúvidas / Erros -->
+  <!-- Modal Chat Privado (Grande e com Contatos) -->
   <div id="modal-chat" class="modal-backdrop fixed inset-0 z-50 hidden items-end justify-center sm:items-center">
-    <div class="flex max-h-[90vh] w-full max-w-lg flex-col rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl">
-      <div class="mb-3 flex items-center justify-between">
+    <div class="flex h-[90vh] w-full max-w-2xl flex-col rounded-t-3xl bg-white p-5 shadow-2xl sm:h-[85vh] sm:rounded-3xl">
+      <div class="mb-3 flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h2 class="text-base font-extrabold text-slate-900">💬 Chat · Dúvidas e Erros</h2>
-          <p class="text-xs text-slate-500">Notifica no app e abre o WhatsApp com os dados da conta</p>
+          <h2 id="chat-modal-title" class="text-lg font-extrabold text-slate-900">💬 Chat Privado</h2>
+          <p id="chat-modal-sub" class="text-xs font-medium text-slate-500">Conversa privada com o Administrador</p>
         </div>
-        <button type="button" onclick="document.getElementById('modal-chat').classList.add('hidden'); document.getElementById('modal-chat').classList.remove('flex');" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100">✕</button>
+        <button type="button" onclick="document.getElementById('modal-chat').classList.add('hidden'); document.getElementById('modal-chat').classList.remove('flex');" class="rounded-full bg-slate-100 p-2 text-slate-500 hover:bg-slate-200">✕</button>
       </div>
-      <p id="chat-item-label" class="mb-2 hidden rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-800"></p>
+
+      <!-- Abas de Contatos (visível apenas para Admin) -->
+      <div id="chat-contacts-bar" class="mb-3 hidden gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+
+      <p id="chat-item-label" class="mb-2 hidden rounded-xl bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-800"></p>
       <input type="hidden" id="chat-item-ref" />
-      <div id="chat-messages" class="mb-3 flex-1 space-y-2 overflow-y-auto pr-1"></div>
-      <form id="form-chat" class="space-y-2">
+      <div id="chat-messages" class="mb-3 flex-1 space-y-3 overflow-y-auto rounded-2xl bg-slate-50/70 p-3 pr-2"></div>
+      <form id="form-chat" class="space-y-2.5 border-t border-slate-100 pt-3">
         <div class="grid grid-cols-2 gap-2">
-          <select id="chat-kind" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800">
+          <select id="chat-kind" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-800">
+            <option value="mensagem">💬 Mensagem</option>
             <option value="duvida">❓ Dúvida</option>
             <option value="erro">⚠️ Possível Erro</option>
           </select>
-          <button type="submit" class="rounded-xl bg-violet-600 px-3 py-2 text-xs font-bold text-white hover:bg-violet-700">Enviar no App</button>
+          <button type="submit" class="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-violet-700">Enviar</button>
         </div>
-        <input id="chat-input" type="text" required placeholder="Escreva sua dúvida ou detalhe do erro..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-violet-500" />
+        <input id="chat-input" type="text" required placeholder="Digite sua mensagem..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-base text-slate-900 outline-none focus:border-violet-500 focus:bg-white" />
       </form>
     </div>
   </div>
@@ -590,6 +595,7 @@
     }
 
     let state = loadState();
+    let activeChatPeer = 'milena';
     let currentEmpImage = '';
     let activeLoanPersonId = 'milena';
 
@@ -1357,9 +1363,54 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
       el.classList.remove('hidden');
     }
 
+    function getMyVisibleMessages(peerFilter = null) {
+      const all = state.messages || [];
+      if (isAdmin()) {
+        const peer = peerFilter || activeChatPeer || 'milena';
+        return all.filter((m) => (m.thread === peer) || (!m.thread && String(m.sender || '').toLowerCase() === peer));
+      }
+      const myRole = currentProfile?.role || '';
+      return all.filter((m) => m.thread === myRole || (!m.thread && String(m.sender || '').toLowerCase() === myRole));
+    }
+
+    function selectChatPeer(peerId) {
+      activeChatPeer = peerId;
+      renderChatContacts();
+      renderChatMessages();
+    }
+
+    function renderChatContacts() {
+      const bar = document.getElementById('chat-contacts-bar');
+      const title = document.getElementById('chat-modal-title');
+      const sub = document.getElementById('chat-modal-sub');
+      if (!bar) return;
+      if (!isAdmin()) {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+        if (title) title.textContent = '💬 Chat com Administrador';
+        if (sub) sub.textContent = 'Conversa privada — somente você e o admin veem';
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+      const peers = state.people || [{ id: 'milena', name: 'Milena' }, { id: 'gabi', name: 'Gabi' }];
+      if (!peers.some((p) => p.id === activeChatPeer) && peers[0]) activeChatPeer = peers[0].id;
+      const activeObj = peers.find((p) => p.id === activeChatPeer);
+      if (title) title.textContent = `💬 Chat · ${activeObj ? activeObj.name : activeChatPeer}`;
+      if (sub) sub.textContent = 'Conversa privada — os outros usuários não veem';
+      bar.innerHTML = peers.map((p) => {
+        const count = getMyVisibleMessages(p.id).length;
+        const active = p.id === activeChatPeer;
+        return `<button type="button" onclick="selectChatPeer('${p.id}')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold transition ${active ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">👤 ${p.name} <span class="ml-1 rounded-full ${active ? 'bg-white/25 text-white' : 'bg-white text-slate-600'} px-2 py-0.5 text-[11px]">${count}</span></button>`;
+      }).join('');
+    }
+
     function openChatModal(prefillItem = null) {
       const modal = document.getElementById('modal-chat');
       if (!modal) return;
+      if (isAdmin() && prefillItem && prefillItem.personId && prefillItem.personId !== 'admin') {
+        activeChatPeer = prefillItem.personId;
+      }
       if (prefillItem) {
         document.getElementById('chat-item-ref').value = `${prefillItem.desc} (${brl(prefillItem.valor)})`;
         document.getElementById('chat-item-label').textContent = `Conta: ${prefillItem.desc} · ${brl(prefillItem.valor)}`;
@@ -1368,8 +1419,9 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
         document.getElementById('chat-item-ref').value = '';
         document.getElementById('chat-item-label').classList.add('hidden');
       }
+      renderChatContacts();
       renderChatMessages();
-      localStorage.setItem('read_msg_count_2027', String((state.messages || []).length));
+      localStorage.setItem('read_msg_count_2027', String(getMyVisibleMessages().length));
       updateBadges();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1378,17 +1430,26 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
     function renderChatMessages() {
       const box = document.getElementById('chat-messages');
       if (!box) return;
-      const msgs = state.messages || [];
-      box.innerHTML = msgs.length ? msgs.map((m) => `
-        <div class="rounded-2xl border border-slate-200/80 bg-slate-50 p-3 text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-extrabold text-slate-900">${m.sender}</span>
-            <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${m.kind === 'erro' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">${m.kind === 'erro' ? '⚠️ Erro' : '❓ Dúvida'}</span>
+      const msgs = getMyVisibleMessages();
+      const myName = currentProfile?.nome || currentProfile?.role || '';
+      box.innerHTML = msgs.length ? msgs.map((m) => {
+        const isMine = m.senderRole === currentProfile?.role || m.sender === myName;
+        const badgeCls = m.kind === 'erro' ? 'bg-rose-100 text-rose-700' : (m.kind === 'duvida' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-700');
+        const badgeTxt = m.kind === 'erro' ? '⚠️ Erro' : (m.kind === 'duvida' ? '❓ Dúvida' : '💬 Msg');
+        return `
+          <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] rounded-2xl border p-3.5 shadow-sm ${isMine ? 'border-violet-200 bg-violet-600 text-white' : 'border-slate-200 bg-white text-slate-900'}">
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-xs font-extrabold ${isMine ? 'text-violet-100' : 'text-slate-600'}">${m.sender}</span>
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${isMine ? 'bg-white/20 text-white' : badgeCls}">${badgeTxt}</span>
+              </div>
+              ${m.itemRef ? `<p class="mt-1.5 rounded-lg px-2 py-1 text-xs font-bold ${isMine ? 'bg-white/15 text-white' : 'bg-indigo-50 text-indigo-700'}">Conta: ${m.itemRef}</p>` : ''}
+              <p class="mt-1.5 text-[15px] leading-relaxed">${m.text}</p>
+            </div>
           </div>
-          ${m.itemRef ? `<p class="mt-1 text-[11px] font-semibold text-indigo-700">Conta: ${m.itemRef}</p>` : ''}
-          <p class="mt-1 text-slate-700">${m.text}</p>
-        </div>
-      `).join('') : '<p class="py-6 text-center text-xs text-slate-400">Nenhuma mensagem ainda.</p>';
+        `;
+      }).join('') : '<p class="py-10 text-center text-sm font-medium text-slate-400">Nenhuma mensagem nesta conversa ainda.</p>';
+      box.scrollTop = box.scrollHeight;
     }
 
     function getReadNotifCount() { return Number(localStorage.getItem('read_notif_count_2027') || 0); }
@@ -1402,7 +1463,7 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
         bellBadge.textContent = unreadNotif > 99 ? '99+' : String(unreadNotif);
         bellBadge.classList.toggle('hidden', unreadNotif === 0);
       }
-      const totalMsg = (state.messages || []).length;
+      const totalMsg = isAdmin() ? (state.messages || []).length : getMyVisibleMessages().length;
       const unreadMsg = Math.max(0, totalMsg - getReadMsgCount());
       const chatBadge = document.getElementById('chat-badge');
       if (chatBadge) {
@@ -1481,8 +1542,11 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
       const labelTipo = kind === 'erro' ? 'POSSÍVEL ERRO' : 'DÚVIDA';
       const sender = currentProfile?.nome || currentProfile?.role || 'Usuário';
       const msgText = `${labelTipo} na conta "${it.desc}" (${it.banco || 'Outros'}, ${brl(it.valor)}, venc: ${it.data || 'sem data'}).`;
+      const myThread = isAdmin() ? (it.personId && it.personId !== 'admin' ? it.personId : activeChatPeer) : (currentProfile?.role || 'milena');
       state.messages = [...(state.messages || []), {
         id: 'msg-' + Date.now(),
+        thread: myThread,
+        senderRole: currentProfile?.role || '',
         sender,
         kind,
         itemRef: `${it.desc} (${brl(it.valor)})`,
@@ -1851,8 +1915,11 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
       const itemRef = document.getElementById('chat-item-ref').value;
       if (!text) return;
       const sender = currentProfile?.nome || currentProfile?.role || 'Usuário';
+      const myThread = isAdmin() ? activeChatPeer : (currentProfile?.role || 'milena');
       state.messages = [...(state.messages || []), {
         id: 'msg-' + Date.now(),
+        thread: myThread,
+        senderRole: currentProfile?.role || '',
         sender,
         kind,
         itemRef,
