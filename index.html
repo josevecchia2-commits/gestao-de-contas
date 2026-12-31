@@ -297,42 +297,6 @@
     </div>
   </div>
 
-  <!-- Modal Pessoa -->
-  <div id="modal-person" class="modal-backdrop fixed inset-0 z-50 hidden items-end justify-center sm:items-center">
-    <div class="w-full max-w-sm rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl">
-      <div class="mb-4 flex items-center justify-between">
-        <h2 id="modal-person-title" class="text-base font-extrabold text-slate-900">Nova Pessoa</h2>
-        <button id="close-modal-person" type="button" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100">✕</button>
-      </div>
-      <form id="form-person" class="space-y-3">
-        <input type="hidden" id="person-id" />
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">Nome</label>
-          <input id="person-name" type="text" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900" />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">Cor</label>
-          <select id="person-color" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900">
-            <option value="violet">Roxo</option>
-            <option value="amber">Âmbar</option>
-            <option value="indigo">Índigo</option>
-            <option value="emerald">Esmeralda</option>
-            <option value="rose">Coral</option>
-            <option value="sky">Celeste</option>
-          </select>
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">Observação</label>
-          <input id="person-note" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900" />
-        </div>
-        <div class="flex gap-2 pt-2">
-          <button type="button" id="cancel-modal-person" class="w-1/3 rounded-xl border border-slate-200 bg-slate-100 py-3 text-sm font-semibold text-slate-700">Cancelar</button>
-          <button type="submit" class="w-2/3 rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-md hover:bg-indigo-700">Salvar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Lightbox -->
   <div id="modal-lightbox" class="modal-backdrop fixed inset-0 z-[70] hidden items-center justify-center p-4">
     <div class="relative flex max-h-[92vh] w-full max-w-lg flex-col rounded-3xl bg-white p-3 shadow-2xl">
@@ -461,10 +425,6 @@
         return (targetItem.seriesId && x.seriesId && x.seriesId === targetItem.seriesId) || inferSeriesKey(x) === targetKey;
       });
     }
-    function badge(name) {
-      const cls = BANK_BADGES[name] || 'bg-indigo-50 text-indigo-700 border-indigo-200';
-      return `<span class="inline-flex items-center rounded-lg border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${cls}">${name}</span>`;
-    }
     function dateBadge(str) {
       return str ? `<span class="inline-flex items-center gap-0.5 whitespace-nowrap rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">📅 ${str}</span>` : '';
     }
@@ -477,7 +437,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2000);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
     }
     function formatDateBR(iso) {
       if (!iso || !iso.includes('-')) return '';
@@ -726,6 +686,71 @@
       showToast('Item excluído');
     }
 
+    // === BACKUP: EXPORTAR / IMPORTAR JSON ===
+    function exportBackupJson() {
+      const payload = {
+        app: 'Controle Financeiro 2027',
+        exportedAt: new Date().toISOString(),
+        version: STORAGE_KEY,
+        state: {
+          categories: state.categories || [],
+          people: state.people || [],
+          mesItems: state.mesItems || [],
+          personItems: state.personItems || [],
+          personLoans: state.personLoans || []
+        }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `backup-controle-2027-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('✓ Backup baixado com sucesso');
+    }
+
+    async function importBackupJson(file) {
+      if (!file || !isAdmin()) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const src = parsed.state || parsed;
+        if (!Array.isArray(src.mesItems) && !Array.isArray(src.personItems)) {
+          showToast('⚠️ Arquivo de backup inválido');
+          return;
+        }
+        if (Array.isArray(src.categories) && src.categories.length) state.categories = src.categories;
+        if (Array.isArray(src.people) && src.people.length) state.people = src.people;
+        if (Array.isArray(src.personLoans)) state.personLoans = src.personLoans;
+        if (Array.isArray(src.mesItems)) state.mesItems = src.mesItems;
+        if (Array.isArray(src.personItems)) state.personItems = src.personItems;
+        saveState();
+        await saveSharedState();
+        render();
+        showToast('✓ Backup restaurado localmente');
+      } catch (err) {
+        showToast('Erro ao ler backup: ' + err.message);
+      }
+    }
+
+    async function addCategoryFromAjustes() {
+      const inp = document.getElementById('new-cat-input');
+      const val = (inp?.value || '').trim();
+      if (!val) return;
+      if (!state.categories.includes(val)) {
+        state.categories.push(val);
+        saveState();
+        await saveSharedState();
+        render();
+        showToast('✓ Categoria adicionada');
+      }
+      inp.value = '';
+    }
+
     function getMesesAvailableMonths() {
       const maxM = Math.max(11, ...(state.mesItems || []).map((x) => Number(x.mes || 0)), Number(state.selectedMonth || 0));
       return Array.from({ length: maxM + 1 }, (_, i) => i);
@@ -745,9 +770,9 @@
       const recs = items.filter((x) => x.tipo === 'receita');
       const desps = items.filter((x) => x.tipo === 'despesa');
       const rec = recs.reduce((a, b) => a + Number(b.valor || 0), 0);
-      const recPago = recs.filter((x) => x.status === 'pago').reduce((a, b) => a + Number(b.valor || 0), 0);
+      const recPago = recs.filter((x) => normalizeStatus(x.status) === 'pago').reduce((a, b) => a + Number(b.valor || 0), 0);
       const desp = desps.reduce((a, b) => a + Number(b.valor || 0), 0);
-      const despPago = desps.filter((x) => x.status === 'pago').reduce((a, b) => a + Number(b.valor || 0), 0);
+      const despPago = desps.filter((x) => normalizeStatus(x.status) === 'pago').reduce((a, b) => a + Number(b.valor || 0), 0);
       return { rec, recPago, recRest: rec - recPago, desp, despPago, despRest: desp - despPago, saldo: rec - desp };
     }
 
@@ -796,19 +821,39 @@
       let acum = 0;
       const monthly = availMonths.map((m) => { const t = getMonthTotals(m); acum += t.saldo; return { m, ...t, acum }; });
       const totalRec = monthly.reduce((a, b) => a + b.rec, 0);
+      const totalRecPago = monthly.reduce((a, b) => a + b.recPago, 0);
       const totalDesp = monthly.reduce((a, b) => a + b.desp, 0);
+      const totalDespPago = monthly.reduce((a, b) => a + b.despPago, 0);
       return `
         <section class="space-y-4">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div class="rounded-2xl border border-emerald-100 bg-emerald-50 p-4"><p class="text-xs font-bold text-emerald-700">Receitas</p><p class="mt-1 text-xl font-extrabold text-emerald-800">${brl(totalRec)}</p></div>
-            <div class="rounded-2xl border border-rose-100 bg-rose-50 p-4"><p class="text-xs font-bold text-rose-700">Despesas</p><p class="mt-1 text-xl font-extrabold text-rose-700">${brl(totalDesp)}</p></div>
-            <div class="rounded-2xl border border-indigo-100 bg-indigo-50 p-4"><p class="text-xs font-bold text-indigo-700">Saldo</p><p class="mt-1 text-xl font-extrabold text-indigo-800">${brl(totalRec - totalDesp)}</p></div>
+            <div class="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+              <p class="text-xs font-bold text-emerald-700">Receitas</p>
+              <p class="mt-1 text-xl font-extrabold text-emerald-800">${brl(totalRec)}</p>
+              <p class="mt-1 text-[11px] font-semibold text-emerald-700/80">Recebido: ${brl(totalRecPago)} · Falta: ${brl(totalRec - totalRecPago)}</p>
+            </div>
+            <div class="rounded-2xl border border-rose-100 bg-rose-50 p-4">
+              <p class="text-xs font-bold text-rose-700">Despesas</p>
+              <p class="mt-1 text-xl font-extrabold text-rose-700">${brl(totalDesp)}</p>
+              <p class="mt-1 text-[11px] font-semibold text-rose-700/80">Pago: ${brl(totalDespPago)} · Falta: ${brl(totalDesp - totalDespPago)}</p>
+            </div>
+            <div class="rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
+              <p class="text-xs font-bold text-indigo-700">Saldo Previsto</p>
+              <p class="mt-1 text-xl font-extrabold text-indigo-800">${brl(totalRec - totalDesp)}</p>
+              <p class="mt-1 text-[11px] font-semibold text-indigo-700/80">Acumulado: ${brl(acum)}</p>
+            </div>
           </div>
           <div class="space-y-2">
             ${monthly.map((x) => `
               <button type="button" onclick="goMonth(${x.m})" class="flex w-full items-center justify-between rounded-2xl border border-slate-100 bg-white px-4 py-3 text-left shadow-soft hover:border-indigo-200">
-                <div><p class="text-sm font-bold text-slate-900">${monthYearLabel(x.m)}</p><p class="text-[11px] text-slate-500">Rec: ${brl(x.rec)} · Contas: ${brl(x.desp)}</p></div>
-                <p class="text-sm font-extrabold ${x.saldo >= 0 ? 'text-indigo-600' : 'text-rose-600'}">${brl(x.saldo)}</p>
+                <div>
+                  <p class="text-sm font-bold text-slate-900">${monthYearLabel(x.m)}</p>
+                  <p class="text-[11px] text-slate-500">Rec: ${brl(x.rec)} · Contas: ${brl(x.desp)} · Pago: ${brl(x.despPago)}</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-sm font-extrabold ${x.saldo >= 0 ? 'text-indigo-600' : 'text-rose-600'}">${brl(x.saldo)}</p>
+                  <p class="text-[10px] font-semibold text-slate-400">Acum: ${brl(x.acum)}</p>
+                </div>
               </button>
             `).join('')}
           </div>
@@ -831,14 +876,18 @@
           <div class="no-scrollbar flex gap-2 overflow-x-auto pb-1">${pills}</div>
           <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
             <h2 class="text-base font-extrabold text-slate-900">${monthYearLabel(m)}</h2>
-            <p class="mt-1 text-xs text-slate-500">Receitas: ${brl(tot.rec)} · Contas: ${brl(tot.desp)} · Saldo: ${brl(tot.saldo)}</p>
+            <div class="mt-2 grid grid-cols-3 gap-2">
+              <div class="rounded-xl bg-emerald-50 p-2.5"><p class="text-[10px] font-bold text-emerald-700">Receitas</p><p class="text-xs font-extrabold text-emerald-800">${brl(tot.rec)}</p><p class="text-[10px] text-emerald-700/80">Rec: ${brl(tot.recPago)}</p></div>
+              <div class="rounded-xl bg-rose-50 p-2.5"><p class="text-[10px] font-bold text-rose-700">Despesas</p><p class="text-xs font-extrabold text-rose-800">${brl(tot.desp)}</p><p class="text-[10px] text-rose-700/80">Pago: ${brl(tot.despPago)}</p></div>
+              <div class="rounded-xl bg-indigo-50 p-2.5"><p class="text-[10px] font-bold text-indigo-700">Saldo</p><p class="text-xs font-extrabold text-indigo-800">${brl(tot.saldo)}</p><p class="text-[10px] text-indigo-700/80">Falta: ${brl(tot.despRest)}</p></div>
+            </div>
           </div>
           <div class="overflow-hidden rounded-2xl border border-emerald-200 bg-white">
-            <div class="bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-800">Recebimentos</div>
+            <div class="flex items-center justify-between bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-800"><span>Recebimentos</span><span>${brl(tot.rec)}</span></div>
             ${recs.length ? recs.map((it) => renderItemRow('mes', it, 'bg-emerald-500 border-emerald-500 text-white', 'text-emerald-600')).join('') : '<p class="p-4 text-center text-xs text-slate-400">Sem recebimentos.</p>'}
           </div>
           <div class="overflow-hidden rounded-2xl border border-rose-200 bg-white">
-            <div class="bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-800">Despesas</div>
+            <div class="flex items-center justify-between bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-800"><span>Despesas</span><span>${brl(tot.desp)}</span></div>
             ${desps.length ? desps.map((it) => renderItemRow('mes', it, 'bg-rose-500 border-rose-500 text-white', 'text-rose-600')).join('') : '<p class="p-4 text-center text-xs text-slate-400">Sem despesas.</p>'}
           </div>
         </section>
@@ -856,6 +905,8 @@
       const m = state.personMonth;
       const items = state.personItems.filter((x) => x.personId === person.id && x.mes === m);
       const total = items.reduce((a, b) => a + Number(b.valor || 0), 0);
+      const totalPago = items.filter((x) => normalizeStatus(x.status) === 'pago').reduce((a, b) => a + Number(b.valor || 0), 0);
+      const totalRest = total - totalPago;
       const pills = admin ? visiblePeople.map((p) => `<button type="button" onclick="selectPerson('${p.id}')" class="shrink-0 rounded-full px-4 py-2 text-xs font-bold ${p.id === person.id ? st.pill : 'bg-white text-slate-600 border border-slate-200'}">${p.name}</button>`).join('') : '';
       const mPills = availMonths.map((idx) => `<button type="button" onclick="selectPersonMonth(${idx})" class="shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold ${idx === m ? st.pill : 'bg-white text-slate-600 border border-slate-200'}">${monthYearShort(idx)}</button>`).join('');
       return `
@@ -864,7 +915,11 @@
           <div class="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">${mPills}</div>
           <div class="rounded-2xl border ${st.box} p-4">
             <div class="flex items-center justify-between">
-              <div><p class="text-xs font-bold ${st.text}">${person.name} · ${monthYearLabel(m)}</p><p class="text-2xl font-extrabold ${st.title}">${brl(total)}</p></div>
+              <div>
+                <p class="text-xs font-bold ${st.text}">${person.name} · ${monthYearLabel(m)}</p>
+                <p class="text-2xl font-extrabold ${st.title}">${brl(total)}</p>
+                <p class="mt-0.5 text-[11px] font-semibold ${st.text}">Pago: ${brl(totalPago)} · Falta: ${brl(totalRest)}</p>
+              </div>
               <button type="button" onclick="openLoansModal('${person.id}')" class="rounded-xl bg-white px-3 py-2 text-xs font-bold ${st.text} shadow-sm">💸 Empréstimos</button>
             </div>
           </div>
@@ -896,9 +951,27 @@
 
     function renderAjustes() {
       return `
-        <section class="space-y-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
-          <h2 class="text-sm font-extrabold text-slate-900">Categorias</h2>
-          <div class="flex flex-wrap gap-2">${state.categories.map((c) => `<span class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold">${c}</span>`).join('')}</div>
+        <section class="space-y-4">
+          <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
+            <h2 class="text-sm font-extrabold text-slate-900">Backup e Restauração (JSON)</h2>
+            <p class="mt-1 text-xs text-slate-500">Baixe uma cópia de segurança dos seus dados ou restaure um arquivo anterior.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button type="button" onclick="exportBackupJson()" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700">⬇️ Baixar Backup (.json)</button>
+              <label class="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100">
+                <span>⬆️ Importar Backup (.json)</span>
+                <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJson(this.files[0]); this.value='';" />
+              </label>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
+            <h2 class="text-sm font-extrabold text-slate-900">Categorias</h2>
+            <div class="mt-2 flex gap-2">
+              <input id="new-cat-input" type="text" placeholder="Nova categoria..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-500" />
+              <button type="button" onclick="addCategoryFromAjustes()" class="rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-900">Adicionar</button>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2">${state.categories.map((c) => `<span class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold">${c}</span>`).join('')}</div>
+          </div>
         </section>
       `;
     }
