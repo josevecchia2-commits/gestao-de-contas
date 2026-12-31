@@ -24,29 +24,17 @@
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body {
-      background-color: #F8FAFC;
-      color: #0F172A;
-      font-family: 'Inter', system-ui, sans-serif;
-    }
+    body { background-color: #F8FAFC; color: #0F172A; font-family: 'Inter', system-ui, sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .chk-btn { transition: transform 0.14s ease, background-color 0.14s ease; }
     .chk-btn:active { transform: scale(0.9); }
-    .bottom-nav {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
-    .modal-backdrop {
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(4px);
-    }
+    .bottom-nav { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); }
   </style>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="min-h-screen pb-28">
-  <!-- Tela de Login -->
+  <!-- Login -->
   <div id="auth-screen" class="flex min-h-screen items-center justify-center px-4 py-8">
     <div class="w-full max-w-sm rounded-3xl border border-slate-200/80 bg-white p-6 shadow-card">
       <div class="mb-5 flex items-center gap-3">
@@ -78,9 +66,8 @@
     </div>
   </div>
 
-  <!-- App Principal -->
+  <!-- App -->
   <div id="app-shell" class="hidden">
-    <!-- Header Claro Fixo -->
     <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
       <div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
         <div class="flex items-center gap-2.5">
@@ -100,92 +87,44 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5">
-          <button
-            id="btn-sort-toggle"
-            type="button"
-            class="hidden items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 active:scale-95 sm:flex"
-            title="Ordenar itens por data"
-          >
-            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/>
-            </svg>
+          <button id="btn-sync-now" type="button" class="rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-2 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 active:scale-95" title="Forçar sincronização agora">
+            Sync
+          </button>
+          <button id="btn-sort-toggle" type="button" class="hidden items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 active:scale-95 sm:flex">
             <span id="sort-label">Por categoria</span>
           </button>
-          <button
-            id="btn-reset"
-            type="button"
-            class="admin-only flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 active:scale-95"
-            title="Restaurar dados originais"
-          >
+          <button id="btn-reset" type="button" class="admin-only flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 active:scale-95">
             <span>Restaurar</span>
           </button>
-          <button
-            id="btn-logout"
-            type="button"
-            class="rounded-xl bg-slate-800 px-3 py-2 text-[11px] font-bold text-white hover:bg-slate-900 active:scale-95"
-          >
+          <button id="btn-logout" type="button" class="rounded-xl bg-slate-800 px-3 py-2 text-[11px] font-bold text-white hover:bg-slate-900 active:scale-95">
             Sair
           </button>
         </div>
       </div>
     </header>
-    <!-- Alerta de Vencimento do Dia -->
-    <div id="due-alert-banner" class="mx-auto mt-3 hidden max-w-3xl px-4"></div>
 
-    <!-- Conteúdo principal -->
+    <div id="due-alert-banner" class="mx-auto mt-3 hidden max-w-3xl px-4"></div>
     <main id="app-main" class="mx-auto max-w-3xl px-4 pt-4"></main>
 
-    <!-- Botão Flutuante "+ Novo" -->
-    <button
-      id="fab-novo"
-      type="button"
-      class="admin-only fixed bottom-20 right-4 z-30 flex items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/35 transition hover:bg-indigo-700 active:scale-95 sm:right-8"
-    >
+    <button id="fab-novo" type="button" class="admin-only fixed bottom-20 right-4 z-30 flex items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/35 transition hover:bg-indigo-700 active:scale-95 sm:right-8">
       <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
       </svg>
       <span>Novo</span>
     </button>
 
-    <!-- Barra de Navegação Inferior Fixa -->
     <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200/90">
       <div id="nav-grid" class="mx-auto grid max-w-3xl grid-cols-4 gap-1 px-2 py-2">
-        <button data-tab="resumo" class="nav-btn admin-only flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition">
-          <svg class="mb-0.5 h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h4v8H3v-8zm7-9h4v17h-4V4zm7 5h4v12h-4V9z"/>
-          </svg>
-          <span>Resumo</span>
-        </button>
-        <button data-tab="meses" class="nav-btn admin-only flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition">
-          <svg class="mb-0.5 h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-          </svg>
-          <span>Meses</span>
-        </button>
-        <button data-tab="pessoas" class="nav-btn flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition">
-          <svg class="mb-0.5 h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
-          <span>Contas</span>
-        </button>
-        <button data-tab="pessoa_grafico" class="nav-btn user-only flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition">
-          <svg class="mb-0.5 h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h4v8H3v-8zm7-9h4v17h-4V4zm7 5h4v12h-4V9z"/>
-          </svg>
-          <span>Gráfico</span>
-        </button>
-        <button data-tab="ajustes" class="nav-btn admin-only flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition">
-          <svg class="mb-0.5 h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
-          <span>Ajustes</span>
-        </button>
+        <button data-tab="resumo" class="nav-btn admin-only flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition"><span>Resumo</span></button>
+        <button data-tab="meses" class="nav-btn admin-only flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition"><span>Meses</span></button>
+        <button data-tab="pessoas" class="nav-btn flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition"><span>Contas</span></button>
+        <button data-tab="pessoa_grafico" class="nav-btn user-only flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition"><span>Gráfico</span></button>
+        <button data-tab="ajustes" class="nav-btn admin-only flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition"><span>Ajustes</span></button>
       </div>
     </nav>
   </div>
 
-  <!-- Modal: Criar / Editar Lançamento -->
+  <!-- Modal Lançamento -->
   <div id="modal-item" class="modal-backdrop fixed inset-0 z-50 hidden items-end justify-center sm:items-center">
     <div class="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl">
       <div class="mb-4 flex items-center justify-between">
@@ -195,7 +134,6 @@
       <form id="form-item" class="space-y-3">
         <input type="hidden" id="item-id" />
         <input type="hidden" id="item-scope" value="mes" />
-
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-600">Seção / Pessoa</label>
@@ -209,7 +147,6 @@
             </select>
           </div>
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-600">Mês / Ano</label>
@@ -217,10 +154,9 @@
           </div>
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-600">Data / Vencimento</label>
-            <input id="item-data" type="text" placeholder="Ex: Dia 10, 5º dia útil" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
+            <input id="item-data" type="text" placeholder="Ex: Dia 10" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
           </div>
         </div>
-
         <div>
           <div class="mb-1 flex items-center justify-between">
             <label class="text-xs font-semibold text-slate-600">Banco / Categoria</label>
@@ -228,16 +164,14 @@
           </div>
           <select id="item-banco" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white"></select>
           <div id="inline-cat-box" class="mt-2 hidden gap-2">
-            <input id="inline-cat-input" type="text" placeholder="Nome da categoria (ex: Nubank)" class="flex-1 rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-500" />
+            <input id="inline-cat-input" type="text" placeholder="Nome da categoria" class="flex-1 rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-500" />
             <button type="button" id="inline-cat-save" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">Criar</button>
           </div>
         </div>
-
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-600">Descrição</label>
-          <input id="item-desc" type="text" required placeholder="Ex: Seguro moto, Empréstimo..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
+          <input id="item-desc" type="text" required placeholder="Ex: Seguro moto" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
         </div>
-
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-600">Valor (R$)</label>
@@ -256,28 +190,25 @@
             </select>
           </div>
         </div>
-
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-600">Observação (opcional)</label>
-          <input id="item-obs" type="text" placeholder="Ex: reembolso, última parcela..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
+          <input id="item-obs" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
         </div>
-
         <div id="wrap-apply-forward" class="rounded-xl border border-indigo-100 bg-indigo-50/70 p-2.5">
           <label class="flex cursor-pointer items-center gap-2 text-xs font-semibold text-indigo-800">
-            <input id="item-apply-forward" type="checkbox" checked class="h-4 w-4 rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500" />
-            <span>Aplicar alterações neste mês e nos próximos meses (não altera meses anteriores)</span>
+            <input id="item-apply-forward" type="checkbox" checked class="h-4 w-4 rounded border-indigo-300 text-indigo-600" />
+            <span>Aplicar alterações neste mês e nos próximos meses</span>
           </label>
         </div>
-
         <div class="flex gap-2 pt-2">
-          <button type="button" id="cancel-modal-item" class="w-1/3 rounded-xl border border-slate-200 bg-slate-100 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-200">Cancelar</button>
-          <button type="submit" class="w-2/3 rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-md shadow-indigo-600/25 hover:bg-indigo-700">Salvar</button>
+          <button type="button" id="cancel-modal-item" class="w-1/3 rounded-xl border border-slate-200 bg-slate-100 py-3 text-sm font-semibold text-slate-700">Cancelar</button>
+          <button type="submit" class="w-2/3 rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-md hover:bg-indigo-700">Salvar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal: Empréstimos / Pagamentos da Pessoa -->
+  <!-- Modal Empréstimos -->
   <div id="modal-obs" class="modal-backdrop fixed inset-0 z-50 hidden items-end justify-center sm:items-center">
     <div class="flex max-h-[92vh] w-full max-w-lg flex-col rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl">
       <div class="mb-3 flex items-center justify-between">
@@ -285,9 +216,8 @@
           <h2 id="modal-obs-title" class="text-base font-extrabold text-slate-900">💸 Empréstimos</h2>
           <p class="text-xs text-slate-500">Saldo devedor editável com comprovantes</p>
         </div>
-        <button id="close-modal-obs" type="button" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+        <button id="close-modal-obs" type="button" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100">✕</button>
       </div>
-
       <div class="mb-3 grid grid-cols-3 gap-2">
         <div class="rounded-2xl border border-violet-100 bg-violet-50 p-2.5">
           <p class="text-[10px] font-bold uppercase text-violet-700">Emprestado (+)</p>
@@ -302,80 +232,72 @@
           <p id="emp-saldo" class="mt-0.5 text-xs font-extrabold text-indigo-700 sm:text-sm">R$ 0,00</p>
         </div>
       </div>
-
       <div class="admin-only mb-3 grid grid-cols-2 gap-2">
-        <button type="button" onclick="openEmpModal(null, 'emprestimo')" class="rounded-xl bg-violet-600 px-3 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-violet-700 active:scale-95">
-          + Novo Empréstimo
-        </button>
-        <button type="button" onclick="openEmpModal(null, 'pagamento')" class="rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 active:scale-95">
-          + Registrar Pagamento
-        </button>
+        <button type="button" onclick="openEmpModal(null, 'emprestimo')" class="rounded-xl bg-violet-600 px-3 py-2.5 text-xs font-bold text-white hover:bg-violet-700">+ Novo Empréstimo</button>
+        <button type="button" onclick="openEmpModal(null, 'pagamento')" class="rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white hover:bg-emerald-700">+ Registrar Pagamento</button>
       </div>
-
       <div id="obs-list" class="flex-1 space-y-2 overflow-y-auto pr-1"></div>
     </div>
   </div>
 
-  <!-- Modal: Criar / Editar Empréstimo ou Pagamento -->
+  <!-- Modal Form Empréstimo -->
   <div id="modal-emp-form" class="modal-backdrop fixed inset-0 z-[60] hidden items-end justify-center sm:items-center">
     <div class="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl">
       <div class="mb-4 flex items-center justify-between">
         <h2 id="modal-emp-title" class="text-base font-extrabold text-slate-900">Novo Empréstimo</h2>
-        <button id="close-modal-emp" type="button" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+        <button id="close-modal-emp" type="button" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100">✕</button>
       </div>
       <form id="form-emp" class="space-y-3">
         <input type="hidden" id="emp-id" />
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-600">Tipo</label>
-            <select id="emp-tipo" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-violet-500 focus:bg-white">
+            <select id="emp-tipo" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900">
               <option value="emprestimo">Empréstimo (+)</option>
-              <option value="pagamento">Pagamento/Abatimento (-)</option>
+              <option value="pagamento">Pagamento (-)</option>
             </select>
           </div>
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-600">Data</label>
-            <input id="emp-data" type="date" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-violet-500 focus:bg-white" />
+            <input id="emp-data" type="date" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900" />
           </div>
         </div>
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-600">Descrição</label>
-          <input id="emp-desc" type="text" required placeholder="Ex: Pix enviado, Empréstimo 1..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-violet-500 focus:bg-white" />
+          <input id="emp-desc" type="text" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900" />
         </div>
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-600">Valor (R$)</label>
-          <input id="emp-valor" type="number" step="0.01" min="0" required placeholder="0,00" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-violet-500 focus:bg-white" />
+          <input id="emp-valor" type="number" step="0.01" min="0" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-900" />
         </div>
-
         <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <p class="text-xs font-bold text-slate-700">Comprovante (Foto/Imagem)</p>
-              <p class="text-[11px] text-slate-500">Comprimido automaticamente via canvas</p>
+              <p class="text-xs font-bold text-slate-700">Comprovante</p>
+              <p class="text-[11px] text-slate-500">Comprimido automaticamente</p>
             </div>
-            <label class="cursor-pointer rounded-xl bg-white px-3 py-2 text-xs font-bold text-indigo-600 shadow-sm ring-1 ring-slate-200 hover:bg-indigo-50">
+            <label class="cursor-pointer rounded-xl bg-white px-3 py-2 text-xs font-bold text-indigo-600 shadow-sm ring-1 ring-slate-200">
               <span>Anexar</span>
               <input id="emp-file" type="file" accept="image/*" class="hidden" />
             </label>
           </div>
           <div id="emp-preview-wrap" class="mt-3 hidden items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-2">
             <div class="flex items-center gap-2.5">
-              <img id="emp-preview-img" src="" alt="Prévia do comprovante" class="h-12 w-12 rounded-lg object-cover ring-1 ring-slate-200" />
+              <img id="emp-preview-img" src="" alt="Prévia" class="h-12 w-12 rounded-lg object-cover ring-1 ring-slate-200" />
               <span class="text-xs font-semibold text-emerald-700">Comprovante anexado</span>
             </div>
-            <button type="button" id="emp-remove-img" class="rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-100">Remover</button>
+            <button type="button" id="emp-remove-img" class="rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-600">Remover</button>
           </div>
         </div>
-
         <div class="flex gap-2 pt-2">
-          <button type="button" id="cancel-modal-emp" class="w-1/3 rounded-xl border border-slate-200 bg-slate-100 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-200">Cancelar</button>
-          <button type="submit" class="w-2/3 rounded-xl bg-violet-600 py-3 text-sm font-bold text-white shadow-md shadow-violet-600/25 hover:bg-violet-700">Salvar</button>
+          <button type="button" id="cancel-modal-emp" class="w-1/3 rounded-xl border border-slate-200 bg-slate-100 py-3 text-sm font-semibold text-slate-700">Cancelar</button>
+          <button type="submit" class="w-2/3 rounded-xl bg-violet-600 py-3 text-sm font-bold text-white shadow-md hover:bg-violet-700">Salvar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal: Criar / Editar Pessoa -->
+  <!-- Modal Pessoa -->
   <div id="modal-person" class="modal-backdrop fixed inset-0 z-50 hidden items-end justify-center sm:items-center">
     <div class="w-full max-w-sm rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl">
       <div class="mb-4 flex items-center justify-between">
@@ -386,22 +308,22 @@
         <input type="hidden" id="person-id" />
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-600">Nome</label>
-          <input id="person-name" type="text" required placeholder="Ex: João, Maria..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
+          <input id="person-name" type="text" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900" />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">Cor / Etiqueta</label>
-          <select id="person-color" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white">
-            <option value="violet">Roxo (Violeta)</option>
-            <option value="amber">Âmbar (Laranja)</option>
-            <option value="indigo">Azul Índigo</option>
-            <option value="emerald">Verde Esmeralda</option>
-            <option value="rose">Coral / Rosa</option>
-            <option value="sky">Azul Celeste</option>
+          <label class="mb-1 block text-xs font-semibold text-slate-600">Cor</label>
+          <select id="person-color" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900">
+            <option value="violet">Roxo</option>
+            <option value="amber">Âmbar</option>
+            <option value="indigo">Índigo</option>
+            <option value="emerald">Esmeralda</option>
+            <option value="rose">Coral</option>
+            <option value="sky">Celeste</option>
           </select>
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">Subtítulo / Observação (opcional)</label>
-          <input id="person-note" type="text" placeholder="Ex: Contas do ano" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
+          <label class="mb-1 block text-xs font-semibold text-slate-600">Observação</label>
+          <input id="person-note" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900" />
         </div>
         <div class="flex gap-2 pt-2">
           <button type="button" id="cancel-modal-person" class="w-1/3 rounded-xl border border-slate-200 bg-slate-100 py-3 text-sm font-semibold text-slate-700">Cancelar</button>
@@ -411,24 +333,24 @@
     </div>
   </div>
 
-  <!-- Modal: Lightbox Comprovante -->
+  <!-- Lightbox -->
   <div id="modal-lightbox" class="modal-backdrop fixed inset-0 z-[70] hidden items-center justify-center p-4">
     <div class="relative flex max-h-[92vh] w-full max-w-lg flex-col rounded-3xl bg-white p-3 shadow-2xl">
       <div class="mb-2 flex items-center justify-between px-1">
         <p id="lightbox-title" class="truncate text-sm font-bold text-slate-900">Comprovante</p>
-        <button id="close-lightbox" type="button" class="rounded-full bg-slate-100 p-1.5 text-slate-600 hover:bg-slate-200">✕</button>
+        <button id="close-lightbox" type="button" class="rounded-full bg-slate-100 p-1.5 text-slate-600">✕</button>
       </div>
       <div class="flex-1 overflow-auto rounded-2xl bg-slate-900/5">
-        <img id="lightbox-img" src="" alt="Comprovante ampliado" class="mx-auto max-h-[75vh] w-auto rounded-xl object-contain" />
+        <img id="lightbox-img" src="" alt="Comprovante" class="mx-auto max-h-[75vh] w-auto rounded-xl object-contain" />
       </div>
     </div>
   </div>
 
-  <!-- Modal: Confirmar Restauração -->
+  <!-- Reset -->
   <div id="modal-reset" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl bg-white p-5 shadow-2xl">
       <h2 class="text-base font-extrabold text-slate-900">Restaurar dados originais?</h2>
-      <p class="mt-2 text-sm text-slate-600">Isso apaga suas edições locais e volta todos os valores iniciais de 2027, Milena, Gabi e categorias.</p>
+      <p class="mt-2 text-sm text-slate-600">Isso limpa o cache local e recarrega o estado do Supabase.</p>
       <div class="mt-4 flex gap-2">
         <button id="cancel-reset" type="button" class="w-1/2 rounded-xl border border-slate-200 bg-slate-100 py-2.5 text-sm font-semibold text-slate-700">Cancelar</button>
         <button id="confirm-reset" type="button" class="w-1/2 rounded-xl bg-rose-500 py-2.5 text-sm font-bold text-white hover:bg-rose-600">Restaurar</button>
@@ -436,13 +358,9 @@
     </div>
   </div>
 
-  <!-- Toast discreto -->
   <div id="toast" class="pointer-events-none fixed left-1/2 top-16 z-50 hidden -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-lg"></div>
 
   <script>
-    /*************************************************************************
-     * 0. SUPABASE AUTH + REALTIME
-     *************************************************************************/
     const SUPABASE_URL = 'https://ilyznbkdzwmrwokmbapu.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_xnb_x3DFrprQKdSl1YdOug_KQ_7DuqV';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -452,58 +370,36 @@
     let isRemoteSyncing = false;
     let sharedSaveTimer = null;
     let isLoadingSharedState = false;
+    let writeQueue = Promise.resolve();
 
-    const isAdmin = () => currentProfile && currentProfile.role === 'admin';
+    const isAdmin = () => Boolean(currentProfile && currentProfile.role === 'admin');
+
+    function setSyncStatus(text, isError = false) {
+      const el = document.getElementById('sync-status');
+      if (!el) return;
+      el.textContent = text;
+      el.className = `text-[11px] font-medium ${isError ? 'text-rose-600 font-bold' : 'text-slate-500'}`;
+    }
 
     function applyRoleUI() {
       const admin = isAdmin();
-      document.querySelectorAll('.admin-only').forEach((el) => {
-        el.classList.toggle('hidden', !admin);
-      });
-      document.querySelectorAll('.user-only').forEach((el) => {
-        el.classList.toggle('hidden', admin);
-      });
+      document.querySelectorAll('.admin-only').forEach((el) => el.classList.toggle('hidden', !admin));
+      document.querySelectorAll('.user-only').forEach((el) => el.classList.toggle('hidden', admin));
       const navGrid = document.getElementById('nav-grid');
       navGrid.className = admin
         ? 'mx-auto grid max-w-3xl grid-cols-4 gap-1 px-2 py-2'
         : 'mx-auto grid max-w-3xl grid-cols-2 gap-1 px-2 py-2';
-
-      if (currentProfile) {
-        document.getElementById('user-name').textContent = currentProfile.nome || currentProfile.role.toUpperCase();
-      }
-
+      if (currentProfile) document.getElementById('user-name').textContent = currentProfile.nome || currentProfile.role.toUpperCase();
       if (!admin && currentProfile) {
-        if (state.activeTab !== 'pessoas' && state.activeTab !== 'pessoa_grafico') {
-          state.activeTab = 'pessoas';
-        }
+        if (state.activeTab !== 'pessoas' && state.activeTab !== 'pessoa_grafico') state.activeTab = 'pessoas';
         state.activePersonId = currentProfile.role;
       }
     }
 
-    /*************************************************************************
-     * 1. CONSTANTES E HELPERS
-     *************************************************************************/
-    const STORAGE_KEY = 'controle_financeiro_2027_v12';
+    const STORAGE_KEY = 'controle_financeiro_2027_v13';
     const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
     const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-
-    const DEFAULT_CATEGORIES = [
-      'INTER',
-      'SANTANDER EMPRÉSTIMOS',
-      'SANTANDER CARTÃO',
-      'PAN',
-      'MERCADO PAGO',
-      'CAIXA',
-      'PICPAY',
-      'Empréstimo Moto',
-      'Din Din',
-      'Celular',
-      'Salário / Extra',
-      'Gabi',
-      'Milena',
-      'Outros'
-    ];
-
+    const DEFAULT_CATEGORIES = ['INTER', 'SANTANDER EMPRÉSTIMOS', 'SANTANDER CARTÃO', 'PAN', 'MERCADO PAGO', 'CAIXA', 'PICPAY', 'Empréstimo Moto', 'Din Din', 'Celular', 'Salário / Extra', 'Gabi', 'Milena', 'Outros'];
     const BANK_BADGES = {
       'INTER': 'bg-orange-100 text-orange-700 border-orange-200',
       'SANTANDER EMPRÉSTIMOS': 'bg-red-100 text-red-700 border-red-200',
@@ -520,7 +416,6 @@
       'Milena': 'bg-violet-100 text-violet-700 border-violet-200',
       'Outros': 'bg-slate-100 text-slate-700 border-slate-200'
     };
-
     const PERSON_STYLES = {
       violet: { pill: 'bg-violet-600 text-white shadow-violet-600/25', box: 'border-violet-200 bg-violet-50', text: 'text-violet-700', title: 'text-violet-900', btn: 'border-violet-300 text-violet-700 hover:bg-violet-50', chk: 'bg-violet-500 border-violet-500 text-white' },
       amber: { pill: 'bg-amber-500 text-white shadow-amber-500/25', box: 'border-amber-200 bg-amber-50', text: 'text-amber-700', title: 'text-amber-900', btn: 'border-amber-300 text-amber-700 hover:bg-amber-50', chk: 'bg-amber-500 border-amber-500 text-white' },
@@ -531,103 +426,64 @@
     };
 
     const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const monthYearLabel = (idx) => `${MESES[((Number(idx || 0) % 12) + 12) % 12]}/${2027 + Math.floor(Number(idx || 0) / 12)}`;
+    const monthYearShort = (idx) => `${MESES_CURTOS[((Number(idx || 0) % 12) + 12) % 12]}/${String(2027 + Math.floor(Number(idx || 0) / 12)).slice(-2)}`;
+    const isUuid = (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value || ''));
+    const dateForDatabase = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(String(value || '').trim()) ? String(value).trim() : null);
 
-    function monthYearLabel(idx) {
-      const mIdx = Number(idx || 0);
-      const y = 2027 + Math.floor(mIdx / 12);
-      const m = ((mIdx % 12) + 12) % 12;
-      return `${MESES[m]}/${y}`;
+    function normalizeStatus(st) {
+      const s = String(st || '').toLowerCase();
+      if (s === 'pago' || s === 'paid') return 'pago';
+      if (s === 'atrasado' || s === 'overdue' || s === 'late') return 'atrasado';
+      return 'pendente';
     }
-
-    function monthYearShort(idx) {
-      const mIdx = Number(idx || 0);
-      const y = 2027 + Math.floor(mIdx / 12);
-      const m = ((mIdx % 12) + 12) % 12;
-      return `${MESES_CURTOS[m]}/${String(y).slice(-2)}`;
+    function toDbStatus(st) {
+      const s = normalizeStatus(st);
+      if (s === 'pago') return 'paid';
+      if (s === 'atrasado') return 'overdue';
+      return 'pending';
     }
-
     function parseParcela(str) {
       if (!str) return null;
       const m = String(str).trim().match(/^(\d+)\s*\/\s*(\d+)$/);
-      if (!m) return null;
-      return { cur: parseInt(m[1], 10), tot: parseInt(m[2], 10) };
+      return m ? { cur: parseInt(m[1], 10), tot: parseInt(m[2], 10) } : null;
     }
-
-    function getPersonAvailableMonths(personId) {
-      const items = state.personItems.filter((x) => x.personId === personId);
-      if (!items.length) return [0];
-      const maxM = Math.max(0, ...items.map((x) => Number(x.mes || 0)));
-      const set = new Set(items.map((x) => Number(x.mes || 0)));
-      const list = [];
-      for (let i = 0; i <= maxM; i++) {
-        if (set.has(i) || i === state.personMonth) list.push(i);
-      }
-      return list.length ? list : [0];
-    }
-
-    function getMesesAvailableMonths() {
-      const items = state.mesItems || [];
-      const maxItemM = items.length ? Math.max(11, ...items.map((x) => Number(x.mes || 0))) : 11;
-      const maxM = Math.max(11, maxItemM, Number(state.selectedMonth || 0));
-      const list = [];
-      for (let i = 0; i <= maxM; i++) list.push(i);
-      return list;
-    }
-
     function inferSeriesKey(it) {
-      if (it.seriesId) return it.seriesId;
-      const base = `${it.personId || 'mes'}|${String(it.banco || '').trim().toLowerCase()}|${String(it.desc || '').trim().toLowerCase()}`;
-      return base;
+      return it.seriesId || `${it.personId || 'mes'}|${String(it.banco || '').trim().toLowerCase()}|${String(it.desc || '').trim().toLowerCase()}`;
     }
-
     function getMatchingForwardItems(list, targetItem) {
       const startMes = Number(targetItem.mes || 0);
       const targetKey = inferSeriesKey(targetItem);
-      const pInfo = parseParcela(targetItem.parcela);
       return list.filter((x) => {
         if (x.id === targetItem.id) return false;
         if ((x.personId || 'mes') !== (targetItem.personId || 'mes')) return false;
         if (Number(x.mes || 0) <= startMes) return false;
-        if (targetItem.seriesId && x.seriesId) return x.seriesId === targetItem.seriesId;
-        if (inferSeriesKey(x) === targetKey) return true;
-        if (pInfo && x.banco === targetItem.banco && Math.abs(Number(x.valor) - Number(targetItem.valor)) < 0.05) {
-          const xp = parseParcela(x.parcela);
-          if (xp && xp.tot === pInfo.tot && xp.cur === pInfo.cur + (Number(x.mes) - startMes)) return true;
-        }
-        return false;
+        return (targetItem.seriesId && x.seriesId && x.seriesId === targetItem.seriesId) || inferSeriesKey(x) === targetKey;
       });
     }
-
     function badge(name) {
       const cls = BANK_BADGES[name] || 'bg-indigo-50 text-indigo-700 border-indigo-200';
       return `<span class="inline-flex items-center rounded-lg border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${cls}">${name}</span>`;
     }
-
     function dateBadge(str) {
-      if (!str) return '';
-      return `<span class="inline-flex items-center gap-0.5 whitespace-nowrap rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">📅 ${str}</span>`;
+      return str ? `<span class="inline-flex items-center gap-0.5 whitespace-nowrap rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">📅 ${str}</span>` : '';
     }
-
     function extractDayOrder(str) {
-      if (!str) return 999;
-      const m = String(str).match(/(\d{1,2})/);
-      return m ? parseInt(m[1], 10) : 998;
+      const m = String(str || '').match(/(\d{1,2})/);
+      return m ? parseInt(m[1], 10) : 999;
     }
-
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 1900);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2000);
     }
-
     function formatDateBR(iso) {
       if (!iso || !iso.includes('-')) return '';
       const [y, m, d] = iso.split('-');
       return `${d}/${m}/${y}`;
     }
-
     function compressImageToBase64(file, maxWidth = 900, quality = 0.68) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -640,191 +496,13 @@
             const canvas = document.createElement('canvas');
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL('image/jpeg', quality));
           };
           img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
       });
-    }
-
-    /*************************************************************************
-     * 2. DADOS INICIAIS REAIS DE 2027 (PLANILHA + MILENA + GABI)
-     *************************************************************************/
-    const MILENA_OBS = [1000.00, 1200.00, 720.00, 1308.00, 1557.32, 3077.07, 1854.97, 1200.00, 4826.40];
-    const TARGET_REC = [9977.77, 7789.66, 7789.66, 7577.31, 7160.98, 6979.08, 8217.08, 6979.08, 6365.25, 6255.25, 6240.26, 6240.26];
-    const TARGET_DESP = [5331.83, 4230.29, 4230.29, 3782.03, 3291.84, 3291.84, 3291.84, 3291.84, 3051.04, 2568.01, 2553.02, 2553.02];
-    const MILENA_TARGETS = [5649.15, 4699.04, 4699.04, 4486.69, 4070.36, 3999.18, 3999.18, 3999.18, 3385.35, 3275.35, 3260.36, 3260.36];
-
-    function buildMilenaLoansInitial() {
-      return MILENA_OBS.map((valor, idx) => ({
-        id: `emp-init-${idx}`,
-        personId: 'milena',
-        tipo: 'emprestimo',
-        desc: `Empréstimo ${idx + 1}`,
-        data: '',
-        valor: Number(valor),
-        comprovante: ''
-      }));
-    }
-
-    function buildGabiInitial() {
-      const list = [];
-      let y = 2027, m = 0;
-      for (let i = 0; i < 25; i++) {
-        if (i <= 3) {
-          list.push({ id: `g-${i}-15`, personId: 'gabi', mes: i, label: `${MESES[m]}/${y}`, banco: 'Gabi', desc: 'Empréstimo', parcela: `${6 + i}/10`, data: 'Dia 15', valor: 110.72, obs: '', status: 'pendente' });
-        } else if (i === 4) {
-          list.push({ id: `g-${i}-15`, personId: 'gabi', mes: i, label: `${MESES[m]}/${y}`, banco: 'Gabi', desc: 'Empréstimo', parcela: '10/10', data: 'Dia 15', valor: 110.67, obs: 'Última parcela', status: 'pendente' });
-        }
-        const pc = 2 + i;
-        list.push({ id: `g-${i}-20`, personId: 'gabi', mes: i, label: `${MESES[m]}/${y}`, banco: 'CAIXA', desc: 'Empréstimo Caixa', parcela: `${pc}/26`, data: 'Dia 20', valor: 90.90, obs: pc === 26 ? 'Última parcela' : '', status: 'pendente' });
-        m++;
-        if (m > 11) { m = 0; y++; }
-      }
-      return list;
-    }
-
-    function buildMilenaInitial() {
-      const items = [];
-      const pad2 = (n) => String(n).padStart(2, '0');
-      for (let m = 0; m <= 56; m++) {
-        const lbl = monthYearLabel(m);
-        const push = (banco, desc, parcela, valor, data = 'Dia 30', obs = '') =>
-          items.push({ id: `mil-${m}-${items.length}`, personId: 'milena', mes: m, label: lbl, banco, desc, parcela, data, valor, obs, status: 'pendente' });
-
-        if (4 + m <= 60) push('INTER', 'Empréstimo / Financiamento', `${pad2(4 + m)}/60`, 1017.51, 'Dia 30', (4 + m === 60) ? 'Última parcela' : '');
-        if (3 + m <= 24) push('SANTANDER EMPRÉSTIMOS', 'Empréstimo pessoal', `${pad2(3 + m)}/24`, 609.83, 'Dia 30', (3 + m === 24) ? 'Última parcela' : '');
-        if (m <= 2) push('SANTANDER EMPRÉSTIMOS', 'Empréstimo', `${1 + m}/3`, 192.32, 'Dia 30', m === 2 ? 'Última parcela' : '');
-
-        if (m === 0) {
-          const janCartao = [
-            ['Havan Santa Candida', '2/10', 110.00],
-            ['IFD*IFOOD CLUB', '', 12.90],
-            ['99', '', 19.50],
-            ['A757 - GRSA GR FRANKS', '', 9.90],
-            ['A724 - GRSA GR CLUB CRO', '', 13.50],
-            ['Rodosnack', '', 67.54],
-            ['Panificadora Fernandes', '', 85.46],
-            ['Joao', '', 51.00],
-            ['Joao', '', 48.00],
-            ['Joao', '', 6.00],
-            ['99', '', 59.23],
-            ['DL.99 Ride', '', 58.30],
-            ['Posto Maru V', '', 27.97],
-            ['BarracaoDaPenha', '', 25.00],
-            ['IFD.Comercio', '1/4', 91.38],
-            ['DL.99 Ride', '', 25.90],
-            ['PG *99 Ride', '', 5.00],
-            ['Havan Bal Cambo', '1/10', 14.99],
-            ['DL.99 Ride', '', 26.30],
-            ['Farmacia Preco', '', 4.30],
-            ['DL.99 Ride', '', 17.30],
-            ['Mega Farma', '', 14.99],
-            ['iFood Agenci', '', 56.38],
-            ['Jim.com Milena', '5/8', 325.00],
-            ['Shein', '4/4', 144.05],
-            ['Pix Atlas', '2/2', 173.59]
-          ];
-          janCartao.forEach(([d, p, v]) => push('SANTANDER CARTÃO', d, p, v, 'Dia 30'));
-        } else {
-          if (m <= 3) push('SANTANDER CARTÃO', 'Jim.com Milena', `${5 + m}/8`, 325.00, 'Dia 30');
-          if (m <= 8) push('SANTANDER CARTÃO', 'Havan Santa Candida', `${2 + m}/10`, 110.00, 'Dia 30');
-          if (m <= 3) push('SANTANDER CARTÃO', 'IFD.Comercio', `${1 + m}/4`, 91.38, 'Dia 30');
-          if (m <= 9) push('SANTANDER CARTÃO', 'Havan Bal Cambo', `${1 + m}/10`, 14.99, 'Dia 30');
-        }
-
-        if (1 + m <= 24) push('PAN', 'Financiamento', `${1 + m}/24`, 1345.75, 'Dia 30', (1 + m === 24) ? 'Última parcela' : '');
-        if (m <= 3) push('MERCADO PAGO', 'Parcelado', `${6 + m}/10`, 71.13, 'Dia 30');
-        if (m === 4) push('MERCADO PAGO', 'Parcelado', '10/10', 71.18, 'Dia 30', 'Última');
-        if (m <= 7) push('MERCADO PAGO', 'Empréstimo / Parcelado', `${5 + m}/12`, 373.03, 'Dia 30');
-        if (1 + m <= 26) push('CAIXA', 'Empréstimo Caixa', `${pad2(1 + m)}/26`, 154.52, 'Dia 30', (1 + m === 26) ? 'Última parcela' : '');
-        if (m <= 2) push('PICPAY', 'Parcelado', `${2 + m}/4`, 20.03, 'Dia 30');
-        if (m <= 7) push('PICPAY', 'Parcelado', `${2 + m}/9`, 240.80, 'Dia 30');
-        if (1 + m <= 24) push('PICPAY', 'Parcelado', `${1 + m}/24`, 132.75, 'Dia 30', (1 + m === 24) ? 'Última parcela' : '');
-      }
-      return items;
-    }
-
-    function buildMesesInitial() {
-      const items = [];
-      const add = (mes, tipo, banco, desc, parcela, valor, data = '', obs = '', status = 'pendente') =>
-        items.push({ id: `m-${mes}-${items.length}`, mes, tipo, banco, desc, parcela, data, valor, obs, status });
-
-      add(0, 'receita', 'Salário / Extra', 'Salário', '', 1292.00, '5º dia útil');
-      add(0, 'receita', 'Salário / Extra', 'Horas extras', '', 493.00, 'Dia 10');
-      add(0, 'receita', 'Salário / Extra', 'PPR', '', 1238.00, 'Dia 15');
-      add(0, 'receita', 'Salário / Extra', 'Adiantamento', '', 1104.00, 'Dia 20');
-      add(0, 'receita', 'Gabi', 'Gabi (Empréstimo)', '6/10', 110.72, 'Dia 15');
-      add(0, 'receita', 'Gabi', 'Gabi (Caixa)', '2/26', 90.90, 'Dia 20');
-      add(0, 'receita', 'Milena', 'Milena', '', 5649.15, 'Dia 30', 'Recebido R$ 6.000,00', 'pago');
-
-      add(0, 'despesa', 'Outros', 'Internet', '', 80.00, 'Dia 10');
-      add(0, 'despesa', 'Outros', 'Dentista', '', 130.00, 'Dia 10');
-      add(0, 'despesa', 'Din Din', 'Aplicação Din Din', '24/60', 200.00, 'Dia 10');
-      add(0, 'despesa', 'Celular', 'Plano celular', '', 36.91, 'Dia 10');
-      add(0, 'despesa', 'SANTANDER EMPRÉSTIMOS', 'Empréstimo pessoal', '2/24', 609.83, 'Dia 10');
-      add(0, 'despesa', 'SANTANDER EMPRÉSTIMOS', 'Garantia Din Din', '1/3', 192.32, 'Dia 10');
-      add(0, 'despesa', 'Empréstimo Moto', 'Garantia da moto', '1/24', 1345.74, 'Dia 10');
-
-      add(0, 'despesa', 'MERCADO PAGO', 'Bota pai', '2/5', 53.78, 'Dia 15');
-      add(0, 'despesa', 'MERCADO PAGO', 'Boticário', '1/3', 51.56, 'Dia 15');
-      add(0, 'despesa', 'MERCADO PAGO', 'Pé de chinelo', '', 69.99, 'Dia 15');
-      add(0, 'despesa', 'MERCADO PAGO', 'Boticário reembolso', '', -47.36, 'Dia 15', 'Reembolso', 'pago');
-      add(0, 'despesa', 'MERCADO PAGO', 'Boticário', '1/3', 51.46, 'Dia 15');
-      add(0, 'despesa', 'MERCADO PAGO', 'Claro Júlia', '', 20.00, 'Dia 15');
-      add(0, 'despesa', 'MERCADO PAGO', 'Seguro cartão', '', 7.79, 'Dia 15');
-      add(0, 'despesa', 'MERCADO PAGO', 'Remédio cachorras pai', '', 84.90, 'Dia 15');
-      add(0, 'despesa', 'MERCADO PAGO', 'Remédio cachorras pai', '1/3', 43.24, 'Dia 15');
-      add(0, 'despesa', 'MERCADO PAGO', 'Pneu dianteiro moto', '1/3', 109.68, 'Dia 15');
-      add(0, 'despesa', 'MERCADO PAGO', 'Suporte placa', '', 31.91, 'Dia 15');
-      add(0, 'despesa', 'MERCADO PAGO', 'Empréstimo pessoal', '4/12', 373.03, 'Dia 15');
-
-      add(0, 'despesa', 'PICPAY', 'Havan S J dos', '2/5', 20.03, 'Dia 20');
-      add(0, 'despesa', 'PICPAY', 'MP *mskcomerc', '2/9', 240.80, 'Dia 20');
-      add(0, 'despesa', 'PICPAY', 'MP *mskcomerc', '1/12', 132.75, 'Dia 20');
-
-      const scJan = [
-        ['Pix Atlas', '2/2', 173.59], ['Jim.com Milena', '5/8', 325.00], ['Shein', '4/4', 144.04],
-        ['Havan Santa Candida', '2/10', 110.00], ['iFood Club', '', 12.90], ['99', '', 19.50],
-        ['GRSA GR Franks', '', 9.90], ['GRSA GR Club Cro', '', 13.50], ['Rodosnack', '', 67.54],
-        ['Panificadora Fernandes', '', 85.46], ['Joao', '', 51.00], ['Joao', '', 48.00],
-        ['Joao', '', 6.00], ['99', '', 59.23], ['DL.99 Ride', '', 58.30], ['Posto Maru V', '', 27.97],
-        ['BarracaoDaPenha', '', 25.00], ['IFD.Comercio', '1/4', 91.38], ['DL.99 Ride', '', 25.90],
-        ['PG *99 Ride', '', 5.00], ['Havan Bal Cambo', '1/10', 14.99], ['DL.99 Ride', '', 26.30],
-        ['Farmacia Preco', '', 4.30], ['DL.99 Ride', '', 17.30], ['Mega Farma', '', 14.99],
-        ['iFood Agenci', '', 56.38]
-      ];
-      scJan.forEach(([d, p, v]) => add(0, 'despesa', 'SANTANDER CARTÃO', d, p, v, 'Dia 25'));
-
-      for (let m = 1; m < 12; m++) {
-        const gabiVal = m <= 3 ? 201.62 : m === 4 ? 201.57 : 90.90;
-        const milenaVal = MILENA_TARGETS[m];
-        const ppr = m === 6 ? 1238.00 : 0;
-        const salRest = Number((TARGET_REC[m] - gabiVal - milenaVal - ppr).toFixed(2));
-
-        add(m, 'receita', 'Salário / Extra', 'Salário + Adiantamento', '', salRest, '5º dia útil', 'Previsão mensal');
-        if (ppr > 0) add(m, 'receita', 'Salário / Extra', 'PPR', '', ppr, 'Dia 15');
-        add(m, 'receita', 'Gabi', 'Gabi (Total do mês)', '', gabiVal, 'Dia 15/20');
-        add(m, 'receita', 'Milena', 'Milena (Repasse)', '', milenaVal, 'Dia 30');
-
-        const fixos = [
-          ['Outros', 'Internet + Dentista', '', 210.00, 'Dia 10'],
-          ['Din Din', 'Aplicação Din Din', `${24 + m}/60`, 200.00, 'Dia 10'],
-          ['Celular', 'Plano celular', '', 36.91, 'Dia 10'],
-          ['SANTANDER EMPRÉSTIMOS', 'Empréstimo pessoal', `${2 + m}/24`, 609.83, 'Dia 10'],
-          ['Empréstimo Moto', 'Garantia da moto', `${1 + m}/24`, 1345.74, 'Dia 10']
-        ];
-        let soma = 0;
-        fixos.forEach(([b, d, p, v, dt]) => { add(m, 'despesa', b, d, p, v, dt); soma += v; });
-        const restante = Number((TARGET_DESP[m] - soma).toFixed(2));
-        if (restante > 0) {
-          add(m, 'despesa', 'SANTANDER CARTÃO', 'Cartões e parcelas do mês', '', restante, 'Dia 25', 'Resumo editável da planilha');
-        }
-      }
-      return items;
     }
 
     function createInitialState() {
@@ -836,12 +514,12 @@
         sortByDate: false,
         categories: [...DEFAULT_CATEGORIES],
         people: [
-          { id: 'milena', name: 'Milena', color: 'violet', note: 'Contas · 2027 até Set/2031', mode: 'month2027', locked: true },
-          { id: 'gabi', name: 'Gabi', color: 'amber', note: 'Dia 15 até Mai/27 · Caixa até Jan/29', mode: 'timeline', locked: true }
+          { id: 'milena', name: 'Milena', color: 'violet', note: 'Contas · 2027+', mode: 'month2027', locked: true },
+          { id: 'gabi', name: 'Gabi', color: 'amber', note: 'Contas · 2027+', mode: 'timeline', locked: true }
         ],
-        mesItems: buildMesesInitial(),
-        personItems: [...buildMilenaInitial(), ...buildGabiInitial()],
-        personLoans: buildMilenaLoansInitial()
+        mesItems: [],
+        personItems: [],
+        personLoans: []
       };
     }
 
@@ -850,11 +528,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createInitialState();
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.mesItems) || !Array.isArray(parsed.people)) return createInitialState();
-        if (!Array.isArray(parsed.categories) || !parsed.categories.length) parsed.categories = [...DEFAULT_CATEGORIES];
-        if (!Array.isArray(parsed.personItems)) parsed.personItems = [...buildMilenaInitial(), ...buildGabiInitial()];
-        if (!Array.isArray(parsed.personLoans)) parsed.personLoans = buildMilenaLoansInitial();
-        return parsed;
+        return { ...createInitialState(), ...parsed };
       } catch {
         return createInitialState();
       }
@@ -873,7 +547,7 @@
         }
         return true;
       } catch {
-        showToast('⚠️ Espaço cheio! Remova ou use imagens menores.');
+        showToast('⚠️ Espaço cheio no navegador.');
         return false;
       }
     }
@@ -881,21 +555,16 @@
     async function loadSharedState() {
       if (!currentProfile) return;
       const { data, error } = await sb.from('app_shared_state').select('data').eq('id', 1).maybeSingle();
-      if (error) {
-        showToast('Aviso: dados compartilhados ainda não disponíveis.');
-        return;
-      }
-      if (data?.data) {
-        isLoadingSharedState = true;
-        try {
-          const shared = data.data;
-          if (Array.isArray(shared.categories)) state.categories = shared.categories;
-          if (Array.isArray(shared.people)) state.people = shared.people;
-          if (Array.isArray(shared.personLoans)) state.personLoans = shared.personLoans;
-          saveState();
-        } finally { isLoadingSharedState = false; }
-      } else if (isAdmin()) {
-        await saveSharedState();
+      if (error || !data?.data) return;
+      isLoadingSharedState = true;
+      try {
+        const shared = data.data;
+        if (Array.isArray(shared.categories) && shared.categories.length) state.categories = shared.categories;
+        if (Array.isArray(shared.people) && shared.people.length) state.people = shared.people;
+        if (Array.isArray(shared.personLoans)) state.personLoans = shared.personLoans;
+        saveState();
+      } finally {
+        isLoadingSharedState = false;
       }
     }
 
@@ -911,23 +580,7 @@
         updated_at: new Date().toISOString()
       };
       const { error } = await sb.from('app_shared_state').upsert(payload, { onConflict: 'id' });
-      if (error) {
-        const el = document.getElementById('sync-status');
-        if (el) el.textContent = 'Erro ao sincronizar cadastros';
-        console.error('Falha ao salvar cadastros compartilhados:', error.message);
-      }
-    }
-
-    /*************************************************************************
-     * 2B. SINCRONIZAÇÃO COM SUPABASE (transactions; requer installment e due_date_label)
-     *************************************************************************/
-    function isUuid(value) {
-      return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value || ''));
-    }
-
-    function dateForDatabase(value) {
-      const v = String(value || '').trim();
-      return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+      if (error) setSyncStatus('Erro ao salvar cadastros: ' + error.message, true);
     }
 
     function mapDbRowToLocal(row) {
@@ -953,14 +606,15 @@
     function transactionPayload(scope, item) {
       const ownerRole = scope === 'mes' ? 'admin' : (item.personId || scope.replace('person:', ''));
       const monthIndex = Number(item.mes || 0);
+      const dueIso = dateForDatabase(item.data);
       return {
         owner_role: ownerRole,
         kind: item.tipo === 'receita' ? 'income' : 'expense',
         category: item.banco || 'Outros',
         description: item.desc || '',
         installment: item.parcela || '',
-        due_date: dateForDatabase(item.data),
-        due_date_label: dateForDatabase(item.data) ? null : (String(item.data || '').trim() || null),
+        due_date: dueIso,
+        due_date_label: dueIso ? null : (String(item.data || '').trim() || null),
         obs: item.obs || '',
         amount: Number(item.valor || 0),
         month: (monthIndex % 12) + 1,
@@ -969,105 +623,53 @@
       };
     }
 
-    async function persistTransaction(scope, item) {
-      if (!isAdmin() || !item) return false;
-      const payload = transactionPayload(scope, item);
-      let query;
-      if (isUuid(item.id)) query = sb.from('transactions').update(payload).eq('id', item.id).select().single();
-      else query = sb.from('transactions').insert(payload).select().single();
-      const { data, error } = await query;
-      if (error) {
-        document.getElementById('sync-status').textContent = 'Falha ao sincronizar';
-        showToast('Erro Supabase: ' + error.message);
-        return false;
-      }
-      if (data?.id) item.id = data.id;
-      saveState();
-      document.getElementById('sync-status').textContent = 'Sincronizado';
-      return true;
+    function persistTransaction(scope, item) {
+      if (!isAdmin() || !item) return Promise.resolve(false);
+      writeQueue = writeQueue.then(async () => {
+        setSyncStatus('Sincronizando...');
+        const payload = transactionPayload(scope, item);
+        const query = isUuid(item.id)
+          ? sb.from('transactions').update(payload).eq('id', item.id).select().single()
+          : sb.from('transactions').insert(payload).select().single();
+        const { data, error } = await query;
+        if (error) {
+          setSyncStatus('Erro Supabase: ' + error.message, true);
+          showToast('Erro Supabase: ' + error.message);
+          return false;
+        }
+        if (data?.id) item.id = data.id;
+        saveState();
+        setSyncStatus('Sincronizado');
+        return true;
+      });
+      return writeQueue;
     }
 
     async function syncFromSupabase() {
       if (!currentProfile) return;
-      const statusEl = document.getElementById('sync-status');
-      if (statusEl) statusEl.textContent = 'Atualizando...';
+      setSyncStatus('Atualizando...');
       const { data, error } = await sb.from('transactions').select('*').order('created_at', { ascending: true });
       if (error) {
-        if (statusEl) statusEl.textContent = 'Erro ao sincronizar: ' + error.message;
+        setSyncStatus('Erro ao sincronizar: ' + error.message, true);
         renderDueDateAlerts();
         return;
       }
       isRemoteSyncing = true;
       try {
-        const rows = data || [];
-        const sig = (it) => `${it.mes}|${String(it.banco || '').trim().toLowerCase()}|${String(it.desc || '').trim().toLowerCase()}|${Number(it.valor || 0).toFixed(2)}`;
-        const mergeRemote = (localArr, remoteArr) => {
-          const localById = new Map((localArr || []).map(it => [String(it.id), { ...it }]));
-          const result = [];
-          const usedLocal = new Set();
-          for (const rem of remoteArr) {
-            const prev = localById.get(String(rem.id));
-            if (prev) {
-              usedLocal.add(String(rem.id));
-              result.push({ ...prev, ...rem,
-                data: rem.data || prev.data || '',
-                parcela: rem.parcela || prev.parcela || '',
-                obs: rem.obs || prev.obs || '',
-                personId: prev.personId || rem.personId
-              });
-              continue;
-            }
-            const match = (localArr || []).find(it => !isUuid(it.id) && !usedLocal.has(String(it.id)) && sig(it) === sig(rem));
-            if (match) {
-              usedLocal.add(String(match.id));
-              result.push({ ...match, ...rem,
-                data: rem.data || match.data || '',
-                parcela: rem.parcela || match.parcela || '',
-                obs: rem.obs || match.obs || ''
-              });
-            } else result.push(rem);
-          }
-          return result;
-        };
-
-        const adminRows = rows.filter(r => r.owner_role === 'admin').map(mapDbRowToLocal);
-        const milenaRows = rows.filter(r => r.owner_role === 'milena').map(mapDbRowToLocal);
-        const gabiRows = rows.filter(r => r.owner_role === 'gabi').map(mapDbRowToLocal);
+        const rows = (data || []).map(mapDbRowToLocal);
         if (isAdmin()) {
-          state.mesItems = mergeRemote(state.mesItems, adminRows);
-          state.personItems = [
-            ...mergeRemote(state.personItems.filter(x => x.personId === 'milena'), milenaRows),
-            ...mergeRemote(state.personItems.filter(x => x.personId === 'gabi'), gabiRows),
-            ...state.personItems.filter(x => x.personId && !['milena','gabi'].includes(x.personId))
-          ];
-          // Backfill textual due dates and installment details preserved in the admin's local backup.
-          const rowsToBackfill = [
-            ...state.mesItems.map(it => ({ ...transactionPayload('mes', it), id: it.id })),
-            ...state.personItems.map(it => ({ ...transactionPayload('person:' + it.personId, it), id: it.id }))
-          ].filter(row => isUuid(row.id));
-          if (rowsToBackfill.length) {
-            const { error: backfillError } = await sb.from('transactions').upsert(rowsToBackfill, { onConflict: 'id' });
-            if (backfillError) console.error('Não foi possível completar os detalhes dos lançamentos:', backfillError.message);
-          }
+          state.mesItems = rows.filter((r) => r.personId === 'admin');
+          state.personItems = rows.filter((r) => r.personId !== 'admin');
         } else {
           const pid = currentProfile.role;
-          const remote = pid === 'milena' ? milenaRows : gabiRows;
-          const ownLocal = state.personItems.filter(x => x.personId === pid);
-          state.personItems = [
-            ...state.personItems.filter(x => x.personId !== pid),
-            ...mergeRemote(ownLocal, remote)
-          ];
+          state.personItems = rows.filter((r) => r.personId === pid);
         }
         saveState();
+        setSyncStatus('Sincronizado');
       } finally {
         isRemoteSyncing = false;
       }
-      if (statusEl) statusEl.textContent = 'Sincronizado';
       render();
-    }
-
-    async function pushTransactionToSupabase(scope, item) {
-      return persistTransaction(scope, item);
     }
 
     function subscribeRealtime() {
@@ -1077,48 +679,29 @@
           if (!isRemoteSyncing) syncFromSupabase();
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'app_shared_state' }, () => {
-          if (!isAdmin()) loadSharedState();
+          if (!isAdmin()) loadSharedState().then(() => render());
         })
         .subscribe((status) => {
-          const el = document.getElementById('sync-status');
-          if (el && status === 'SUBSCRIBED') el.textContent = 'Conectado · sincronização ativa';
+          if (status === 'SUBSCRIBED') setSyncStatus('Conectado · sincronização ativa');
         });
-    }
-
-    /*************************************************************************
-     * 3. AÇÕES CRUD: LANÇAMENTOS, PESSOAS, CATEGORIAS E EMPRÉSTIMOS
-     *************************************************************************/
-    function normalizeStatus(st) {
-      const s = String(st || '').toLowerCase();
-      if (s === 'pago' || s === 'paid') return 'pago';
-      if (s === 'atrasado' || s === 'overdue' || s === 'late') return 'atrasado';
-      return 'pendente';
-    }
-
-    function toDbStatus(st) {
-      const s = normalizeStatus(st);
-      if (s === 'pago') return 'paid';
-      if (s === 'atrasado') return 'overdue';
-      return 'pending';
     }
 
     async function setItemStatus(scope, id, nextStatus) {
       if (!isAdmin()) return;
       const list = scope === 'mes' ? state.mesItems : state.personItems;
-      const item = list.find((x) => x.id === id);
+      const item = list.find((x) => String(x.id) === String(id));
       if (!item) return;
       item.status = normalizeStatus(nextStatus);
       saveState();
-      const labelMap = { pago: '✓ Marcado como pago', atrasado: '⚠️ Marcado como atrasado', pendente: 'Marcado como pendente' };
-      showToast(labelMap[item.status] || 'Status atualizado');
       render();
       await persistTransaction(scope, item);
+      showToast('✓ Status sincronizado');
     }
 
     async function toggleStatus(scope, id) {
       if (!isAdmin()) return;
       const list = scope === 'mes' ? state.mesItems : state.personItems;
-      const item = list.find((x) => x.id === id);
+      const item = list.find((x) => String(x.id) === String(id));
       if (!item) return;
       const curr = normalizeStatus(item.status);
       const next = curr === 'pendente' ? 'pago' : (curr === 'pago' ? 'atrasado' : 'pendente');
@@ -1128,336 +711,51 @@
     async function deleteItem(scope, id) {
       if (!isAdmin()) return;
       const list = scope === 'mes' ? state.mesItems : state.personItems;
-      const item = list.find(x => String(x.id) === String(id));
+      const item = list.find((x) => String(x.id) === String(id));
       if (item && isUuid(item.id)) {
         const { error } = await sb.from('transactions').delete().eq('id', item.id);
-        if (error) { showToast('Não foi possível excluir no Supabase: ' + error.message); return; }
+        if (error) {
+          showToast('Erro ao excluir no Supabase: ' + error.message);
+          return;
+        }
       }
-      if (scope === 'mes') state.mesItems = state.mesItems.filter((x) => x.id !== id);
-      else state.personItems = state.personItems.filter((x) => x.id !== id);
+      if (scope === 'mes') state.mesItems = state.mesItems.filter((x) => String(x.id) !== String(id));
+      else state.personItems = state.personItems.filter((x) => String(x.id) !== String(id));
       saveState();
-      showToast('Item excluído e sincronizado');
       render();
+      showToast('Item excluído');
     }
 
-    function populateScopeOptions() {
-      const sel = document.getElementById('item-scope-select');
-      sel.innerHTML = `<option value="mes">Meus Meses</option>` +
-        state.people.map((p) => `<option value="person:${p.id}">Pessoa: ${p.name}</option>`).join('');
+    function getMesesAvailableMonths() {
+      const maxM = Math.max(11, ...(state.mesItems || []).map((x) => Number(x.mes || 0)), Number(state.selectedMonth || 0));
+      return Array.from({ length: maxM + 1 }, (_, i) => i);
+    }
+    function getPersonAvailableMonths(personId) {
+      const items = state.personItems.filter((x) => x.personId === personId);
+      if (!items.length) return [0];
+      const maxM = Math.max(0, ...items.map((x) => Number(x.mes || 0)));
+      const set = new Set(items.map((x) => Number(x.mes || 0)));
+      const list = [];
+      for (let i = 0; i <= maxM; i++) if (set.has(i) || i === state.personMonth) list.push(i);
+      return list.length ? list : [0];
     }
 
-    function populateCategoryOptions(selectedVal) {
-      const sel = document.getElementById('item-banco');
-      sel.innerHTML = state.categories.map((c) => `<option value="${c}">${c}</option>`).join('');
-      if (selectedVal && state.categories.includes(selectedVal)) sel.value = selectedVal;
-    }
-
-    function populateMonthOptions(scopeVal) {
-      const sel = document.getElementById('item-mes');
-      let maxM = 35; // pelo menos até Dez/2029
-      if (scopeVal.startsWith('person:')) {
-        const pid = scopeVal.replace('person:', '');
-        const avail = getPersonAvailableMonths(pid);
-        maxM = Math.max(maxM, ...avail, Number(state.personMonth || 0)) + 12;
-      } else {
-        const avail = getMesesAvailableMonths();
-        maxM = Math.max(maxM, ...avail, Number(state.selectedMonth || 0)) + 12;
-      }
-      sel.innerHTML = Array.from({ length: maxM + 1 }, (_, i) => `<option value="${i}">${monthYearLabel(i)}</option>`).join('');
-    }
-
-    function openItemModal({ scope = 'mes', id = null, presetTipo = 'despesa', presetMes = null } = {}) {
-      if (!isAdmin()) return;
-      const modal = document.getElementById('modal-item');
-      const title = document.getElementById('modal-item-title');
-      const scopeSel = document.getElementById('item-scope-select');
-      const wrapTipo = document.getElementById('wrap-item-tipo');
-      document.getElementById('inline-cat-box').classList.add('hidden');
-      document.getElementById('inline-cat-box').classList.remove('flex');
-
-      populateScopeOptions();
-      const isMes = scope === 'mes';
-      scopeSel.value = scope;
-      document.getElementById('item-scope').value = scope;
-      wrapTipo.classList.toggle('hidden', !isMes);
-      populateMonthOptions(scope);
-
-      if (id) {
-        const list = isMes ? state.mesItems : state.personItems;
-        const it = list.find((x) => x.id === id);
-        if (!it) return;
-        title.textContent = 'Editar Lançamento';
-        document.getElementById('item-id').value = it.id;
-        document.getElementById('item-tipo').value = it.tipo || 'despesa';
-        document.getElementById('item-mes').value = it.mes;
-        populateCategoryOptions(it.banco || state.categories[0]);
-        document.getElementById('item-data').value = it.data || '';
-        document.getElementById('item-desc').value = it.desc || '';
-        document.getElementById('item-parcela').value = it.parcela || '';
-        document.getElementById('item-valor').value = it.valor;
-        document.getElementById('item-status').value = it.status || 'pendente';
-        document.getElementById('item-obs').value = it.obs || '';
-        document.getElementById('wrap-apply-forward').classList.remove('hidden');
-        document.getElementById('item-apply-forward').checked = true;
-        scopeSel.disabled = true;
-      } else {
-        const pName = !isMes ? (state.people.find((p) => `person:${p.id}` === scope)?.name || 'Pessoa') : '';
-        title.textContent = isMes ? 'Novo Lançamento' : `Nova Conta — ${pName}`;
-        document.getElementById('item-id').value = '';
-        document.getElementById('item-tipo').value = presetTipo;
-        document.getElementById('item-mes').value = presetMes !== null ? presetMes : (isMes ? state.selectedMonth : state.personMonth);
-        populateCategoryOptions(isMes ? (presetTipo === 'receita' ? 'Salário / Extra' : 'Outros') : state.categories[0]);
-        document.getElementById('item-data').value = '';
-        document.getElementById('item-desc').value = '';
-        document.getElementById('item-parcela').value = '';
-        document.getElementById('item-valor').value = '';
-        document.getElementById('item-status').value = 'pendente';
-        document.getElementById('item-obs').value = '';
-        document.getElementById('wrap-apply-forward').classList.add('hidden');
-        scopeSel.disabled = false;
-      }
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeItemModal() {
-      const modal = document.getElementById('modal-item');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function openPersonModal(id = null) {
-      if (!isAdmin()) return;
-      const modal = document.getElementById('modal-person');
-      const title = document.getElementById('modal-person-title');
-      if (id) {
-        const p = state.people.find((x) => x.id === id);
-        if (!p) return;
-        title.textContent = 'Editar Pessoa';
-        document.getElementById('person-id').value = p.id;
-        document.getElementById('person-name').value = p.name;
-        document.getElementById('person-color').value = p.color || 'indigo';
-        document.getElementById('person-note').value = p.note || '';
-      } else {
-        title.textContent = 'Nova Pessoa';
-        document.getElementById('person-id').value = '';
-        document.getElementById('person-name').value = '';
-        document.getElementById('person-color').value = 'indigo';
-        document.getElementById('person-note').value = '';
-      }
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closePersonModal() {
-      const modal = document.getElementById('modal-person');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function deletePerson(id) {
-      if (!isAdmin()) return;
-      const p = state.people.find((x) => x.id === id);
-      if (!p || p.locked) return;
-      state.people = state.people.filter((x) => x.id !== id);
-      state.personItems = state.personItems.filter((x) => x.personId !== id);
-      state.personLoans = state.personLoans.filter((x) => x.personId !== id);
-      if (state.activePersonId === id) state.activePersonId = state.people[0]?.id || 'milena';
-      saveState();
-      showToast('Pessoa removida');
-      render();
-    }
-
-    function addCategory(name) {
-      if (!isAdmin()) return false;
-      const clean = String(name || '').trim();
-      if (!clean) return false;
-      if (state.categories.some((c) => c.toLowerCase() === clean.toLowerCase())) {
-        showToast('Essa categoria já existe');
-        return false;
-      }
-      state.categories.push(clean);
-      saveState();
-      showToast(`Categoria "${clean}" adicionada`);
-      return true;
-    }
-
-    function deleteCategory(name) {
-      if (!isAdmin()) return;
-      state.categories = state.categories.filter((c) => c !== name);
-      if (!state.categories.length) state.categories = ['Outros'];
-      saveState();
-      showToast('Categoria removida');
-      render();
-    }
-
-    /*************************************************************************
-     * 4. EMPRÉSTIMOS POR PESSOA (COM COMPROVANTES COMPRIMIDOS)
-     *************************************************************************/
-    function getPersonLoanTotals(pid) {
-      const list = state.personLoans.filter((x) => x.personId === pid);
-      const emprestado = list.filter((x) => x.tipo !== 'pagamento').reduce((a, b) => a + Number(b.valor || 0), 0);
-      const pago = list.filter((x) => x.tipo === 'pagamento').reduce((a, b) => a + Number(b.valor || 0), 0);
-      return { emprestado, pago, saldo: emprestado - pago };
-    }
-
-    function renderLoansList() {
-      const { emprestado, pago, saldo } = getPersonLoanTotals(activeLoanPersonId);
-      document.getElementById('emp-total-mais').textContent = brl(emprestado);
-      document.getElementById('emp-total-menos').textContent = brl(pago);
-      document.getElementById('emp-saldo').textContent = brl(saldo);
-
-      const list = state.personLoans.filter((x) => x.personId === activeLoanPersonId);
-      const listEl = document.getElementById('obs-list');
-      if (!list.length) {
-        listEl.innerHTML = `<p class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-400">Nenhum empréstimo ou pagamento registrado.</p>`;
-        return;
-      }
-
-      const admin = isAdmin();
-      listEl.innerHTML = list.map((it) => {
-        const isPag = it.tipo === 'pagamento';
-        const dataTxt = formatDateBR(it.data);
-        return `
-          <div class="flex items-center justify-between gap-2 rounded-2xl border ${isPag ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-3 shadow-sm">
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase ${isPag ? 'bg-emerald-100 text-emerald-700' : 'bg-violet-100 text-violet-700'}">
-                  ${isPag ? 'Pagamento (-)' : 'Empréstimo (+)'}
-                </span>
-                ${dataTxt ? `<span class="text-[11px] font-medium text-slate-500">📅 ${dataTxt}</span>` : ''}
-              </div>
-              <p class="mt-1 truncate text-sm font-bold text-slate-900">${it.desc || 'Sem descrição'}</p>
-              ${it.comprovante ? `
-                <button type="button" onclick="openLightbox('${it.id}')" class="mt-1.5 inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100">
-                  <img src="${it.comprovante}" alt="Miniatura" class="h-4 w-4 rounded object-cover" />
-                  <span>Ver comprovante</span>
-                </button>
-              ` : ''}
-            </div>
-            <div class="flex shrink-0 items-center gap-1">
-              <span class="mr-1 text-sm font-extrabold ${isPag ? 'text-emerald-600' : 'text-violet-700'}">
-                ${isPag ? '-' : ''}${brl(it.valor)}
-              </span>
-              ${admin ? `
-                <button type="button" onclick="openEmpModal('${it.id}')" class="rounded-lg p-1.5 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600" title="Editar">
-                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H7v-3a2 2 0 01.586-1.414z"/>
-                  </svg>
-                </button>
-                <button type="button" onclick="deleteLoan('${it.id}')" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" title="Excluir">
-                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                  </svg>
-                </button>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openLoansModal(personId) {
-      activeLoanPersonId = personId;
-      const p = state.people.find((x) => x.id === personId);
-      document.getElementById('modal-obs-title').textContent = `💸 Empréstimos — ${p ? p.name : ''}`;
-      renderLoansList();
-      const modal = document.getElementById('modal-obs');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function openEmpModal(id = null, presetTipo = 'emprestimo') {
-      if (!isAdmin()) return;
-      const modal = document.getElementById('modal-emp-form');
-      const title = document.getElementById('modal-emp-title');
-      const previewWrap = document.getElementById('emp-preview-wrap');
-      const previewImg = document.getElementById('emp-preview-img');
-      document.getElementById('emp-file').value = '';
-
-      if (id) {
-        const it = state.personLoans.find((x) => x.id === id);
-        if (!it) return;
-        title.textContent = it.tipo === 'pagamento' ? 'Editar Pagamento' : 'Editar Empréstimo';
-        document.getElementById('emp-id').value = it.id;
-        document.getElementById('emp-tipo').value = it.tipo || 'emprestimo';
-        document.getElementById('emp-data').value = it.data || '';
-        document.getElementById('emp-desc').value = it.desc || '';
-        document.getElementById('emp-valor').value = it.valor;
-        currentEmpImage = it.comprovante || '';
-      } else {
-        title.textContent = presetTipo === 'pagamento' ? 'Registrar Pagamento (-)' : 'Novo Empréstimo (+)';
-        document.getElementById('emp-id').value = '';
-        document.getElementById('emp-tipo').value = presetTipo;
-        document.getElementById('emp-data').value = new Date().toISOString().split('T')[0];
-        document.getElementById('emp-desc').value = '';
-        document.getElementById('emp-valor').value = '';
-        currentEmpImage = '';
-      }
-
-      if (currentEmpImage) {
-        previewImg.src = currentEmpImage;
-        previewWrap.classList.remove('hidden');
-        previewWrap.classList.add('flex');
-      } else {
-        previewWrap.classList.add('hidden');
-        previewWrap.classList.remove('flex');
-      }
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeEmpModal() {
-      const modal = document.getElementById('modal-emp-form');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function deleteLoan(id) {
-      if (!isAdmin()) return;
-      state.personLoans = state.personLoans.filter((x) => x.id !== id);
-      saveState();
-      renderLoansList();
-      if (state.activeTab === 'pessoas') render();
-      showToast('Registro excluído');
-    }
-
-    function openLightbox(id) {
-      const it = state.personLoans.find((x) => x.id === id);
-      if (!it || !it.comprovante) return;
-      document.getElementById('lightbox-title').textContent = `${it.desc} · ${brl(it.valor)}`;
-      document.getElementById('lightbox-img').src = it.comprovante;
-      const modal = document.getElementById('modal-lightbox');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    /*************************************************************************
-     * 5. RENDERIZAÇÃO DAS ABAS (COM TOTAIS PAGOS E RESTANTES)
-     *************************************************************************/
     function getMonthTotals(m) {
       const items = state.mesItems.filter((x) => x.mes === m);
       const recs = items.filter((x) => x.tipo === 'receita');
       const desps = items.filter((x) => x.tipo === 'despesa');
-
-      const rec = recs.reduce((a, b) => a + Number(b.valor), 0);
-      const recPago = recs.filter((x) => x.status === 'pago').reduce((a, b) => a + Number(b.valor), 0);
-      const recRest = rec - recPago;
-
-      const desp = desps.reduce((a, b) => a + Number(b.valor), 0);
-      const despPago = desps.filter((x) => x.status === 'pago').reduce((a, b) => a + Number(b.valor), 0);
-      const despRest = desp - despPago;
-
-      return { rec, recPago, recRest, desp, despPago, despRest, saldo: rec - desp };
+      const rec = recs.reduce((a, b) => a + Number(b.valor || 0), 0);
+      const recPago = recs.filter((x) => x.status === 'pago').reduce((a, b) => a + Number(b.valor || 0), 0);
+      const desp = desps.reduce((a, b) => a + Number(b.valor || 0), 0);
+      const despPago = desps.filter((x) => x.status === 'pago').reduce((a, b) => a + Number(b.valor || 0), 0);
+      return { rec, recPago, recRest: rec - recPago, desp, despPago, despRest: desp - despPago, saldo: rec - desp };
     }
 
     function statusBadgeHtml(st) {
       const s = normalizeStatus(st);
-      if (s === 'pago') return `<span class="inline-flex items-center whitespace-nowrap rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">✓ Pago</span>`;
-      if (s === 'atrasado') return `<span class="inline-flex items-center whitespace-nowrap rounded-md bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">! Atrasado</span>`;
-      return `<span class="inline-flex items-center whitespace-nowrap rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">• Pendente</span>`;
+      if (s === 'pago') return `<span class="inline-flex items-center rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">✓ Pago</span>`;
+      if (s === 'atrasado') return `<span class="inline-flex items-center rounded-md bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">! Atrasado</span>`;
+      return `<span class="inline-flex items-center rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">• Pendente</span>`;
     }
 
     function renderItemRow(scope, it, chkClass, valColor) {
@@ -1465,65 +763,28 @@
       const done = st === 'pago';
       const late = st === 'atrasado';
       const admin = isAdmin();
-      const rowBg = done ? 'bg-slate-50/70 opacity-80' : (late ? 'bg-rose-50/40' : 'bg-white');
-      const chkStyle = done
-        ? chkClass
-        : (late ? 'bg-rose-500 border-rose-500 text-white' : 'border-slate-300 bg-white text-slate-400');
-
+      const chkStyle = done ? chkClass : (late ? 'bg-rose-500 border-rose-500 text-white' : 'border-slate-300 bg-white text-slate-400');
       return `
-        <div class="border-t border-slate-100 px-3 py-2.5 ${rowBg}">
+        <div class="border-t border-slate-100 px-3 py-2.5 ${done ? 'bg-slate-50/70 opacity-80' : (late ? 'bg-rose-50/40' : 'bg-white')}">
           <div class="flex items-start justify-between gap-2.5">
             <div class="flex min-w-0 flex-1 items-start gap-2.5">
-              ${admin ? `
-                <button
-                  type="button"
-                  onclick="toggleStatus('${scope}', '${it.id}')"
-                  class="chk-btn mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 ${chkStyle}"
-                  title="Alternar status (Pendente → Pago → Atrasado)"
-                >
-                  ${done ? '<svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : (late ? '<span class="text-xs font-extrabold leading-none">!</span>' : '<span class="text-xs font-extrabold leading-none">•</span>')}
-                </button>
-              ` : `
-                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border ${done ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : (late ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-amber-200 bg-amber-50 text-amber-700')}">
-                  ${done ? '✓' : (late ? '!' : '•')}
-                </span>
-              `}
+              ${admin ? `<button type="button" onclick="toggleStatus('${scope}', '${it.id}')" class="chk-btn mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 ${chkStyle}">${done ? '✓' : (late ? '!' : '•')}</button>` : `<span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border bg-slate-50 text-xs">${done ? '✓' : (late ? '!' : '•')}</span>`}
               <div class="min-w-0 flex-1">
-                <p class="text-sm font-semibold leading-snug text-slate-800 ${done ? 'line-through' : ''}">
-                  ${it.desc}${it.parcela ? ` <span class="ml-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 align-middle text-[10px] font-bold text-slate-600">${it.parcela}</span>` : ''}
-                </p>
-                <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                  ${statusBadgeHtml(st)}
-                  ${dateBadge(it.data)}
-                  ${it.obs ? `<span class="text-[11px] text-slate-500">${it.obs}</span>` : ''}
-                </div>
+                <p class="text-sm font-semibold text-slate-800 ${done ? 'line-through' : ''}">${it.desc}${it.parcela ? ` <span class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">${it.parcela}</span>` : ''}</p>
+                <div class="mt-1 flex flex-wrap items-center gap-1.5">${statusBadgeHtml(st)}${dateBadge(it.data)}${it.obs ? `<span class="text-[11px] text-slate-500">${it.obs}</span>` : ''}</div>
               </div>
             </div>
-            <span class="shrink-0 whitespace-nowrap pt-0.5 text-sm font-extrabold ${it.valor < 0 ? 'text-emerald-600' : valColor}">${brl(it.valor)}</span>
+            <span class="shrink-0 text-sm font-extrabold ${it.valor < 0 ? 'text-emerald-600' : valColor}">${brl(it.valor)}</span>
           </div>
           ${admin ? `
-            <div class="mt-2 flex flex-wrap items-center justify-end gap-1.5 border-t border-slate-100/80 pt-2">
-              <select
-                aria-label="Status do item"
-                onchange="setItemStatus('${scope}', '${it.id}', this.value)"
-                class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-bold text-slate-700 outline-none focus:border-indigo-500"
-              >
+            <div class="mt-2 flex items-center justify-end gap-1.5 border-t border-slate-100/80 pt-2">
+              <select onchange="setItemStatus('${scope}', '${it.id}', this.value)" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-bold text-slate-700">
                 <option value="pendente" ${st === 'pendente' ? 'selected' : ''}>Pendente</option>
                 <option value="pago" ${st === 'pago' ? 'selected' : ''}>Pago</option>
                 <option value="atrasado" ${st === 'atrasado' ? 'selected' : ''}>Atrasado</option>
               </select>
-              <button type="button" onclick="moveItemOrder('${scope}', '${it.id}', -1)" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-700" title="Subir na lista">↑</button>
-              <button type="button" onclick="moveItemOrder('${scope}', '${it.id}', 1)" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-700" title="Descer na lista">↓</button>
-              <button type="button" onclick="openItemModal({ scope: '${scope}', id: '${it.id}' })" class="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600" title="Editar">
-                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H7v-3a2 2 0 01.586-1.414z"/>
-                </svg>
-              </button>
-              <button type="button" onclick="deleteItem('${scope}', '${it.id}')" class="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Excluir">
-                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                </svg>
-              </button>
+              <button type="button" onclick="openItemModal({ scope: '${scope}', id: '${it.id}' })" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Editar</button>
+              <button type="button" onclick="deleteItem('${scope}', '${it.id}')" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-600">Excluir</button>
             </div>
           ` : ''}
         </div>
@@ -1533,91 +794,23 @@
     function renderResumo() {
       const availMonths = getMesesAvailableMonths();
       let acum = 0;
-      const monthly = availMonths.map((m) => {
-        const t = getMonthTotals(m);
-        acum += t.saldo;
-        return { m, ...t, acum };
-      });
+      const monthly = availMonths.map((m) => { const t = getMonthTotals(m); acum += t.saldo; return { m, ...t, acum }; });
       const totalRec = monthly.reduce((a, b) => a + b.rec, 0);
-      const totalRecPago = monthly.reduce((a, b) => a + b.recPago, 0);
       const totalDesp = monthly.reduce((a, b) => a + b.desp, 0);
-      const totalDespPago = monthly.reduce((a, b) => a + b.despPago, 0);
-      const saldoAno = totalRec - totalDesp;
-      const maxBar = Math.max(1, ...monthly.map((x) => Math.max(x.rec, x.desp)));
-
-      const bars = monthly.map((x) => {
-        const hr = Math.max(6, Math.round((x.rec / maxBar) * 100));
-        const hd = Math.max(6, Math.round((x.desp / maxBar) * 100));
-        return `
-          <button type="button" onclick="goMonth(${x.m})" class="group flex flex-col items-center gap-1 rounded-xl p-1 hover:bg-slate-100">
-            <div class="flex h-28 w-full items-end justify-center gap-0.5 sm:gap-1">
-              <div style="height:${hr}%" class="w-2 rounded-t-md bg-emerald-500 sm:w-3"></div>
-              <div style="height:${hd}%" class="w-2 rounded-t-md bg-rose-400 sm:w-3"></div>
-            </div>
-            <span class="text-[10px] font-bold text-slate-500 group-hover:text-indigo-600">${monthYearShort(x.m)}</span>
-          </button>
-        `;
-      }).join('');
-
-      const listRows = monthly.map((x) => `
-        <button type="button" onclick="goMonth(${x.m})" class="flex w-full items-center justify-between rounded-2xl border border-slate-100 bg-white px-4 py-3 text-left shadow-soft transition hover:border-indigo-200 active:scale-[0.99]">
-          <div>
-            <p class="text-sm font-bold text-slate-900">${monthYearLabel(x.m)}</p>
-            <div class="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] font-semibold">
-              <span class="text-emerald-600">Rec: ${brl(x.rec)} <span class="font-normal text-emerald-700/80">(Pago: ${brl(x.recPago)})</span></span>
-              <span class="text-rose-500">Contas: ${brl(x.desp)} <span class="font-normal text-rose-600/80">(Pago: ${brl(x.despPago)})</span></span>
-            </div>
-          </div>
-          <div class="text-right">
-            <p class="text-sm font-extrabold ${x.saldo >= 0 ? 'text-indigo-600' : 'text-rose-600'}">${brl(x.saldo)}</p>
-            <p class="text-[10px] font-medium text-slate-400">Acum: ${brl(x.acum)}</p>
-          </div>
-        </button>
-      `).join('');
-
       return `
         <section class="space-y-4">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div class="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 shadow-soft">
-              <p class="text-xs font-bold uppercase tracking-wide text-emerald-700">Total a Receber</p>
-              <p class="mt-1 text-2xl font-extrabold text-emerald-700">${brl(totalRec)}</p>
-              <div class="mt-1.5 flex items-center justify-between border-t border-emerald-200/70 pt-1.5 text-[11px] font-semibold">
-                <span class="text-emerald-700">Recebido: ${brl(totalRecPago)}</span>
-                <span class="text-amber-700">Falta: ${brl(totalRec - totalRecPago)}</span>
-              </div>
-            </div>
-            <div class="rounded-2xl border border-rose-100 bg-rose-50 p-4 shadow-soft">
-              <p class="text-xs font-bold uppercase tracking-wide text-rose-700">Total de Contas</p>
-              <p class="mt-1 text-2xl font-extrabold text-rose-600">${brl(totalDesp)}</p>
-              <div class="mt-1.5 flex items-center justify-between border-t border-rose-200/70 pt-1.5 text-[11px] font-semibold">
-                <span class="text-emerald-700">Pago: ${brl(totalDespPago)}</span>
-                <span class="text-rose-600">Falta: ${brl(totalDesp - totalDespPago)}</span>
-              </div>
-            </div>
-            <div class="rounded-2xl border border-indigo-100 bg-indigo-50 p-4 shadow-soft">
-              <p class="text-xs font-bold uppercase tracking-wide text-indigo-700">Saldo do Ano</p>
-              <p class="mt-1 text-2xl font-extrabold text-indigo-700">${brl(saldoAno)}</p>
-              <p class="mt-1.5 border-t border-indigo-200/70 pt-1.5 text-[11px] font-semibold text-indigo-600/90">Sobra prevista em Dez/27</p>
-            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-emerald-50 p-4"><p class="text-xs font-bold text-emerald-700">Receitas</p><p class="mt-1 text-xl font-extrabold text-emerald-800">${brl(totalRec)}</p></div>
+            <div class="rounded-2xl border border-rose-100 bg-rose-50 p-4"><p class="text-xs font-bold text-rose-700">Despesas</p><p class="mt-1 text-xl font-extrabold text-rose-700">${brl(totalDesp)}</p></div>
+            <div class="rounded-2xl border border-indigo-100 bg-indigo-50 p-4"><p class="text-xs font-bold text-indigo-700">Saldo</p><p class="mt-1 text-xl font-extrabold text-indigo-800">${brl(totalRec - totalDesp)}</p></div>
           </div>
-
-          <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
-            <div class="mb-3 flex items-center justify-between">
-              <div>
-                <h2 class="text-sm font-extrabold text-slate-900">Recebimentos × Gastos</h2>
-                <p class="text-[11px] text-slate-500">Toque em um mês para abrir e editar</p>
-              </div>
-              <div class="flex gap-3 text-[11px] font-semibold">
-                <span class="flex items-center gap-1 text-emerald-600"><i class="h-2.5 w-2.5 rounded-sm bg-emerald-500"></i>Entradas</span>
-                <span class="flex items-center gap-1 text-rose-500"><i class="h-2.5 w-2.5 rounded-sm bg-rose-400"></i>Gastos</span>
-              </div>
-            </div>
-            <div class="no-scrollbar flex items-end gap-1 overflow-x-auto pb-1">${bars}</div>
-          </div>
-
           <div class="space-y-2">
-            <h2 class="px-1 text-xs font-bold uppercase tracking-wider text-slate-500">Todos os Meses</h2>
-            ${listRows}
+            ${monthly.map((x) => `
+              <button type="button" onclick="goMonth(${x.m})" class="flex w-full items-center justify-between rounded-2xl border border-slate-100 bg-white px-4 py-3 text-left shadow-soft hover:border-indigo-200">
+                <div><p class="text-sm font-bold text-slate-900">${monthYearLabel(x.m)}</p><p class="text-[11px] text-slate-500">Rec: ${brl(x.rec)} · Contas: ${brl(x.desp)}</p></div>
+                <p class="text-sm font-extrabold ${x.saldo >= 0 ? 'text-indigo-600' : 'text-rose-600'}">${brl(x.saldo)}</p>
+              </button>
+            `).join('')}
           </div>
         </section>
       `;
@@ -1625,121 +818,28 @@
 
     function renderMeses() {
       const m = state.selectedMonth;
-      let acum = 0;
-      for (let i = 0; i <= m; i++) acum += getMonthTotals(i).saldo;
       const tot = getMonthTotals(m);
-
       let recs = state.mesItems.filter((x) => x.mes === m && x.tipo === 'receita');
       let desps = state.mesItems.filter((x) => x.mes === m && x.tipo === 'despesa');
-
       if (state.sortByDate) {
         recs = [...recs].sort((a, b) => extractDayOrder(a.data) - extractDayOrder(b.data));
         desps = [...desps].sort((a, b) => extractDayOrder(a.data) - extractDayOrder(b.data));
       }
-
-      const availMeses = getMesesAvailableMonths();
-      const pills = availMeses.map((i) => {
-        const isNewYear = i >= 12 && i % 12 === 0;
-        return `
-          ${isNewYear ? `<span class="flex shrink-0 items-center px-1 text-[10px] font-extrabold text-indigo-500">→ ${2027 + Math.floor(i / 12)}</span>` : ''}
-          <button type="button" onclick="selectMonth(${i})" class="shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${i === m ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
-            ${monthYearShort(i)}
-          </button>
-        `;
-      }).join('') + `
-        <button type="button" onclick="selectMonth(${availMeses[availMeses.length - 1] + 1})" class="shrink-0 rounded-full border border-dashed border-indigo-300 bg-indigo-50/70 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100" title="Abrir próximo mês">
-          + ${monthYearShort(availMeses[availMeses.length - 1] + 1)}
-        </button>
-      `;
-
-      let despContent = '';
-      if (state.sortByDate) {
-        despContent = `<div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-soft">${desps.map((it) => renderItemRow('mes', it, 'bg-rose-500 border-rose-500 text-white', 'text-rose-600')).join('')}</div>`;
-      } else {
-        const grouped = {};
-        desps.forEach((d) => {
-          if (!grouped[d.banco]) grouped[d.banco] = [];
-          grouped[d.banco].push(d);
-        });
-        despContent = Object.entries(grouped).map(([banco, list]) => {
-          const sub = list.reduce((a, b) => a + Number(b.valor), 0);
-          return `
-            <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-soft">
-              <div class="flex items-center justify-between bg-slate-50 px-3 py-2.5">
-                ${badge(banco)}
-                <span class="text-xs font-extrabold text-slate-800">${brl(sub)}</span>
-              </div>
-              ${list.map((it) => renderItemRow('mes', it, 'bg-rose-500 border-rose-500 text-white', 'text-rose-600')).join('')}
-            </div>
-          `;
-        }).join('');
-      }
-
+      const pills = getMesesAvailableMonths().map((i) => `<button type="button" onclick="selectMonth(${i})" class="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold ${i === m ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${monthYearShort(i)}</button>`).join('');
       return `
         <section class="space-y-4">
           <div class="no-scrollbar flex gap-2 overflow-x-auto pb-1">${pills}</div>
-
           <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
-            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-base font-extrabold text-slate-900">${monthYearLabel(m)}</h2>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="toggleSortByDate()" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-600">
-                  ${state.sortByDate ? '📅 Por data' : '🏷️ Por categoria'}
-                </button>
-                <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 ring-1 ring-indigo-100">Acum: ${brl(acum)}</span>
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <div class="rounded-xl bg-emerald-50 p-2.5">
-                <p class="text-[10px] font-bold uppercase text-emerald-700">Recebimentos</p>
-                <p class="mt-0.5 text-sm font-extrabold text-emerald-700">${brl(tot.rec)}</p>
-                <p class="mt-1 text-[10px] font-semibold text-emerald-700/80">Pago: ${brl(tot.recPago)}</p>
-                <p class="text-[10px] font-semibold text-amber-700">Falta: ${brl(tot.recRest)}</p>
-              </div>
-              <div class="rounded-xl bg-rose-50 p-2.5">
-                <p class="text-[10px] font-bold uppercase text-rose-700">Contas</p>
-                <p class="mt-0.5 text-sm font-extrabold text-rose-600">${brl(tot.desp)}</p>
-                <p class="mt-1 text-[10px] font-semibold text-emerald-700">Pago: ${brl(tot.despPago)}</p>
-                <p class="text-[10px] font-semibold text-rose-600">Falta: ${brl(tot.despRest)}</p>
-              </div>
-              <div class="rounded-xl bg-indigo-50 p-2.5">
-                <p class="text-[10px] font-bold uppercase text-indigo-700">Saldo Prev.</p>
-                <p class="mt-0.5 text-sm font-extrabold text-indigo-700">${brl(tot.saldo)}</p>
-                <p class="mt-1 text-[10px] font-semibold text-indigo-700/80">Conf: ${brl(tot.recPago - tot.despPago)}</p>
-              </div>
-            </div>
+            <h2 class="text-base font-extrabold text-slate-900">${monthYearLabel(m)}</h2>
+            <p class="mt-1 text-xs text-slate-500">Receitas: ${brl(tot.rec)} · Contas: ${brl(tot.desp)} · Saldo: ${brl(tot.saldo)}</p>
           </div>
-
-          <div class="space-y-2 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">1. Recebimentos (Entradas)</h3>
-              <div class="flex gap-2 text-[11px] font-bold">
-                <span class="text-emerald-700">Total: ${brl(tot.rec)}</span>
-                <span class="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-800">Receb: ${brl(tot.recPago)}</span>
-                <span class="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">Falta: ${brl(tot.recRest)}</span>
-              </div>
-            </div>
-            <div class="overflow-hidden rounded-2xl border border-emerald-100 bg-white">
-              ${recs.length ? recs.map((it) => renderItemRow('mes', it, 'bg-emerald-500 border-emerald-500 text-white', 'text-emerald-600')).join('') : `<p class="p-4 text-center text-xs text-slate-400">Nenhum recebimento neste mês.</p>`}
-            </div>
-            <button type="button" onclick="openItemModal({ scope: 'mes', presetTipo: 'receita', presetMes: ${m} })" class="w-full rounded-xl border border-dashed border-emerald-300 bg-white py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50">
-              + Adicionar recebimento em ${monthYearLabel(m)}
-            </button>
+          <div class="overflow-hidden rounded-2xl border border-emerald-200 bg-white">
+            <div class="bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-800">Recebimentos</div>
+            ${recs.length ? recs.map((it) => renderItemRow('mes', it, 'bg-emerald-500 border-emerald-500 text-white', 'text-emerald-600')).join('') : '<p class="p-4 text-center text-xs text-slate-400">Sem recebimentos.</p>'}
           </div>
-
-          <div class="space-y-2.5 rounded-2xl border border-rose-200 bg-rose-50/60 p-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-800">2. Contas e Despesas (Saídas)</h3>
-              <div class="flex gap-2 text-[11px] font-bold">
-                <span class="text-rose-700">Total: ${brl(tot.desp)}</span>
-                <span class="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-800">Pago: ${brl(tot.despPago)}</span>
-                <span class="rounded bg-rose-100 px-1.5 py-0.5 text-rose-800">Falta: ${brl(tot.despRest)}</span>
-              </div>
-            </div>
-            ${despContent || `<p class="rounded-xl bg-white p-4 text-center text-xs text-slate-400">Nenhuma despesa neste mês.</p>`}
-            <button type="button" onclick="openItemModal({ scope: 'mes', presetTipo: 'despesa', presetMes: ${m} })" class="w-full rounded-xl border border-dashed border-rose-300 bg-white py-2 text-xs font-bold text-rose-700 hover:bg-rose-50">
-              + Adicionar despesa em ${monthYearLabel(m)}
-            </button>
+          <div class="overflow-hidden rounded-2xl border border-rose-200 bg-white">
+            <div class="bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-800">Despesas</div>
+            ${desps.length ? desps.map((it) => renderItemRow('mes', it, 'bg-rose-500 border-rose-500 text-white', 'text-rose-600')).join('') : '<p class="p-4 text-center text-xs text-slate-400">Sem despesas.</p>'}
           </div>
         </section>
       `;
@@ -1751,580 +851,331 @@
       const person = visiblePeople.find((p) => p.id === state.activePersonId) || visiblePeople[0] || state.people[0];
       if (!person) return '';
       const st = PERSON_STYLES[person.color] || PERSON_STYLES.indigo;
-      const loans = getPersonLoanTotals(person.id);
-
-      const personPills = admin
-        ? visiblePeople.map((p) => {
-            const ps = PERSON_STYLES[p.color] || PERSON_STYLES.indigo;
-            const active = p.id === person.id;
-            return `
-              <button type="button" onclick="selectPerson('${p.id}')" class="shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${active ? ps.pill + ' shadow-md' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}">
-                ${p.name}
-              </button>
-            `;
-          }).join('') + `
-            <button type="button" onclick="openPersonModal()" class="shrink-0 rounded-full border border-dashed border-indigo-300 bg-indigo-50/70 px-3.5 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100">
-              + Pessoa
-            </button>
-          `
-        : '';
-
-      let contentHtml = '';
-      if (person.mode === 'timeline') {
-        const all = state.personItems.filter((x) => x.personId === person.id);
-        const totalGeral = all.reduce((a, b) => a + Number(b.valor), 0);
-        const totalPago = all.filter((x) => x.status === 'pago').reduce((a, b) => a + Number(b.valor), 0);
-        const totalRestante = totalGeral - totalPago;
-
-        const grouped = {};
-        all.forEach((it) => {
-          if (!grouped[it.mes]) grouped[it.mes] = { label: it.label || `${MESES[it.mes % 12]}/${2027 + Math.floor(it.mes / 12)}`, items: [] };
-          grouped[it.mes].items.push(it);
-        });
-        const cards = Object.keys(grouped).map(Number).sort((a, b) => a - b).map((idx) => {
-          const grp = grouped[idx];
-          const sub = grp.items.reduce((a, b) => a + Number(b.valor), 0);
-          return `
-            <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-soft">
-              <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5">
-                <span class="text-sm font-bold text-slate-800">${grp.label}</span>
-                <span class="rounded-full bg-white px-2.5 py-0.5 text-xs font-extrabold ${st.text} ring-1 ring-slate-200">${brl(sub)}</span>
-              </div>
-              ${grp.items.map((it) => renderItemRow(`person:${person.id}`, it, st.chk, st.text)).join('')}
-            </div>
-          `;
-        }).join('');
-
-        contentHtml = `
-          <div class="rounded-2xl border ${st.box} p-4 shadow-soft space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p class="text-xs font-bold uppercase tracking-wide ${st.text}">${person.name} · ${person.note || 'Total geral'}</p>
-                <p class="mt-0.5 text-2xl font-extrabold ${st.title}">${brl(totalGeral)}</p>
-              </div>
-              <button type="button" onclick="openLoansModal('${person.id}')" class="flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold ${st.text} shadow-sm ring-1 ring-slate-200 hover:bg-slate-50">
-                <span>💸 Empréstimos</span>
-                <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-700">${brl(loans.saldo)}</span>
-              </button>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <div class="rounded-xl bg-white/90 p-2.5 ring-1 ring-slate-200/70">
-                <p class="text-[10px] font-bold uppercase text-slate-500">Total</p>
-                <p class="mt-0.5 text-sm font-extrabold text-slate-900">${brl(totalGeral)}</p>
-              </div>
-              <div class="rounded-xl bg-emerald-50 p-2.5 ring-1 ring-emerald-200/70">
-                <p class="text-[10px] font-bold uppercase text-emerald-700">Total Pago</p>
-                <p class="mt-0.5 text-sm font-extrabold text-emerald-700">${brl(totalPago)}</p>
-              </div>
-              <div class="rounded-xl bg-rose-50 p-2.5 ring-1 ring-rose-200/70">
-                <p class="text-[10px] font-bold uppercase text-rose-700">Restante</p>
-                <p class="mt-0.5 text-sm font-extrabold text-rose-600">${brl(totalRestante)}</p>
-              </div>
-            </div>
-          </div>
-          ${admin ? `
-            <button type="button" onclick="openItemModal({ scope: 'person:${person.id}', presetMes: 0 })" class="w-full rounded-xl border border-dashed ${st.btn} bg-white py-2.5 text-xs font-bold">
-              + Adicionar conta para ${person.name}
-            </button>
-          ` : ''}
-          <div class="space-y-3">${cards || `<p class="rounded-2xl bg-white p-4 text-center text-xs text-slate-400">Nenhuma conta cadastrada.</p>`}</div>
-        `;
-      } else {
-        const availMonths = getPersonAvailableMonths(person.id);
-        if (!availMonths.includes(state.personMonth)) state.personMonth = availMonths[0] ?? 0;
-        const m = state.personMonth;
-        let items = state.personItems.filter((x) => x.personId === person.id && x.mes === m);
-        if (state.sortByDate) items = [...items].sort((a, b) => extractDayOrder(a.data) - extractDayOrder(b.data));
-        const total = items.reduce((a, b) => a + Number(b.valor), 0);
-        const totalPago = items.filter((x) => x.status === 'pago').reduce((a, b) => a + Number(b.valor), 0);
-        const totalRestante = total - totalPago;
-
-        // Total Geral da Dívida (todas as contas e parcelas dessa pessoa)
-        const allPersonItems = state.personItems.filter((x) => x.personId === person.id);
-        const dividaTotalGeral = allPersonItems.reduce((a, b) => a + Number(b.valor), 0);
-        const dividaTotalPago = allPersonItems.filter((x) => x.status === 'pago').reduce((a, b) => a + Number(b.valor), 0);
-        const dividaTotalRestante = dividaTotalGeral - dividaTotalPago;
-
-        const monthPills = availMonths.map((idx) => {
-          const isNewYear = idx >= 12 && idx % 12 === 0;
-          const lbl = monthYearShort(idx);
-          return `
-            ${isNewYear ? `<span class="flex shrink-0 items-center px-1 text-[10px] font-extrabold text-indigo-500">→ ${2027 + Math.floor(idx / 12)}</span>` : ''}
-            <button type="button" onclick="selectPersonMonth(${idx})" class="shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition ${idx === m ? st.pill + ' shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
-              ${lbl}
-            </button>
-          `;
-        }).join('');
-
-        let cards = '';
-        if (state.sortByDate) {
-          cards = `<div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-soft">${items.map((it) => renderItemRow(`person:${person.id}`, it, st.chk, st.text)).join('')}</div>`;
-        } else {
-          const grouped = {};
-          items.forEach((it) => {
-            if (!grouped[it.banco]) grouped[it.banco] = [];
-            grouped[it.banco].push(it);
-          });
-          cards = Object.entries(grouped).map(([banco, list]) => {
-            const sub = list.reduce((a, b) => a + Number(b.valor), 0);
-            return `
-              <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-soft">
-                <div class="flex items-center justify-between bg-slate-50 px-3 py-2.5">
-                  ${badge(banco)}
-                  <span class="text-xs font-extrabold ${st.text}">${brl(sub)}</span>
-                </div>
-                ${list.map((it) => renderItemRow(`person:${person.id}`, it, st.chk, st.text)).join('')}
-              </div>
-            `;
-          }).join('');
-        }
-
-        contentHtml = `
-          <div class="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">${monthPills}</div>
-          <div class="rounded-2xl border ${st.box} p-4 shadow-soft space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p class="text-xs font-bold uppercase tracking-wide ${st.text}">${person.name} · ${monthYearLabel(m)}</p>
-                <p class="mt-0.5 text-2xl font-extrabold ${st.title}">${brl(total)}</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="openPersonChart('${person.id}')" class="flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-700">
-                  <span>📊 Gráfico</span>
-                </button>
-                <button type="button" onclick="openLoansModal('${person.id}')" class="flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold ${st.text} shadow-sm ring-1 ring-slate-200 hover:bg-slate-50">
-                  <span>💸 Empréstimos</span>
-                  <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-700">${brl(loans.saldo)}</span>
-                </button>
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <div class="rounded-xl bg-white/90 p-2.5 ring-1 ring-slate-200/70">
-                <p class="text-[10px] font-bold uppercase text-slate-500">Total Mês</p>
-                <p class="mt-0.5 text-sm font-extrabold text-slate-900">${brl(total)}</p>
-              </div>
-              <div class="rounded-xl bg-emerald-50 p-2.5 ring-1 ring-emerald-200/70">
-                <p class="text-[10px] font-bold uppercase text-emerald-700">Pago no Mês</p>
-                <p class="mt-0.5 text-sm font-extrabold text-emerald-700">${brl(totalPago)}</p>
-              </div>
-              <div class="rounded-xl bg-rose-50 p-2.5 ring-1 ring-rose-200/70">
-                <p class="text-[10px] font-bold uppercase text-rose-700">Resta no Mês</p>
-                <p class="mt-0.5 text-sm font-extrabold text-rose-600">${brl(totalRestante)}</p>
-              </div>
-            </div>
-            <div class="rounded-xl border border-indigo-200/80 bg-white/95 p-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p class="text-[10px] font-bold uppercase tracking-wide text-indigo-600">Dívida Total Geral (todas as parcelas)</p>
-                  <p class="text-lg font-extrabold text-slate-900">${brl(dividaTotalGeral)}</p>
-                </div>
-                <div class="flex gap-3 text-right text-[11px] font-bold">
-                  <div>
-                    <p class="text-[9px] uppercase text-emerald-700">Total Pago</p>
-                    <p class="text-emerald-700">${brl(dividaTotalPago)}</p>
-                  </div>
-                  <div>
-                    <p class="text-[9px] uppercase text-rose-600">Falta Pagar</p>
-                    <p class="text-rose-600">${brl(dividaTotalRestante)}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="space-y-3">${cards || `<p class="rounded-2xl bg-white p-4 text-center text-xs text-slate-400">Nenhuma conta neste mês.</p>`}</div>
-          ${admin ? `
-            <button type="button" onclick="openItemModal({ scope: 'person:${person.id}', presetMes: ${m} })" class="w-full rounded-xl border border-dashed ${st.btn} bg-white py-2.5 text-xs font-bold">
-              + Adicionar conta de ${person.name} em ${monthYearLabel(m)}
-            </button>
-          ` : ''}
-        `;
-      }
-
+      const availMonths = getPersonAvailableMonths(person.id);
+      if (!availMonths.includes(state.personMonth)) state.personMonth = availMonths[0] ?? 0;
+      const m = state.personMonth;
+      const items = state.personItems.filter((x) => x.personId === person.id && x.mes === m);
+      const total = items.reduce((a, b) => a + Number(b.valor || 0), 0);
+      const pills = admin ? visiblePeople.map((p) => `<button type="button" onclick="selectPerson('${p.id}')" class="shrink-0 rounded-full px-4 py-2 text-xs font-bold ${p.id === person.id ? st.pill : 'bg-white text-slate-600 border border-slate-200'}">${p.name}</button>`).join('') : '';
+      const mPills = availMonths.map((idx) => `<button type="button" onclick="selectPersonMonth(${idx})" class="shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold ${idx === m ? st.pill : 'bg-white text-slate-600 border border-slate-200'}">${monthYearShort(idx)}</button>`).join('');
       return `
         <section class="space-y-4">
-          ${personPills ? `<div class="no-scrollbar flex gap-2 overflow-x-auto pb-1">${personPills}</div>` : ''}
-          ${contentHtml}
+          ${pills ? `<div class="no-scrollbar flex gap-2 overflow-x-auto pb-1">${pills}</div>` : ''}
+          <div class="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">${mPills}</div>
+          <div class="rounded-2xl border ${st.box} p-4">
+            <div class="flex items-center justify-between">
+              <div><p class="text-xs font-bold ${st.text}">${person.name} · ${monthYearLabel(m)}</p><p class="text-2xl font-extrabold ${st.title}">${brl(total)}</p></div>
+              <button type="button" onclick="openLoansModal('${person.id}')" class="rounded-xl bg-white px-3 py-2 text-xs font-bold ${st.text} shadow-sm">💸 Empréstimos</button>
+            </div>
+          </div>
+          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            ${items.length ? items.map((it) => renderItemRow(`person:${person.id}`, it, st.chk, st.text)).join('') : '<p class="p-4 text-center text-xs text-slate-400">Sem contas neste mês.</p>'}
+          </div>
         </section>
       `;
     }
-
 
     function renderPessoaGrafico() {
-      const admin = isAdmin();
-      const pid = admin ? (state.activePersonId || 'milena') : currentProfile.role;
-      const person = state.people.find((p) => p.id === pid) || { id: pid, name: pid, color: 'violet' };
-      const st = PERSON_STYLES[person.color] || PERSON_STYLES.violet;
-      const all = state.personItems.filter((x) => x.personId === person.id);
-      const availMonths = Array.from(new Set(all.map((x) => Number(x.mes || 0)))).sort((a, b) => a - b);
-
-      const monthly = availMonths.map((idx) => {
-        const list = all.filter((x) => Number(x.mes || 0) === idx);
-        const total = list.reduce((a, b) => a + Number(b.valor || 0), 0);
-        const pago = list.filter((x) => x.status === 'pago').reduce((a, b) => a + Number(b.valor || 0), 0);
-        return { idx, label: monthYearShort(idx), fullLabel: monthYearLabel(idx), total, pago, resta: total - pago };
-      });
-
-      const totalGeral = monthly.reduce((a, b) => a + b.total, 0);
-      const totalPago = monthly.reduce((a, b) => a + b.pago, 0);
-      const totalResta = totalGeral - totalPago;
-      const maxVal = Math.max(1, ...monthly.map((x) => x.total));
-
-      const maiorMes = monthly.length ? monthly.reduce((a, b) => (b.total > a.total ? b : a), monthly[0]) : null;
-      const menorMes = monthly.length ? monthly.reduce((a, b) => (b.total < a.total ? b : a), monthly[0]) : null;
-
-      const bars = monthly.map((x) => {
-        const h = Math.max(6, Math.round((x.total / maxVal) * 100));
-        const isMax = maiorMes && x.idx === maiorMes.idx;
-        const isMin = menorMes && x.idx === menorMes.idx;
-        const barColor = isMax ? 'bg-rose-500' : (isMin ? 'bg-emerald-500' : 'bg-indigo-500');
-        return `
-          <button type="button" onclick="goPersonMonth('${person.id}', ${x.idx})" class="group flex min-w-[44px] flex-1 flex-col items-center gap-1 rounded-xl p-1 hover:bg-slate-100">
-            <span class="text-[9px] font-bold text-slate-500">${x.total > 0 ? Math.round(x.total) : 0}</span>
-            <div class="flex h-36 w-full items-end justify-center">
-              <div style="height:${h}%" class="w-4 rounded-t-lg transition-all ${barColor} sm:w-6"></div>
-            </div>
-            <span class="text-[10px] font-bold text-slate-600 group-hover:text-indigo-600">${x.label}</span>
-          </button>
-        `;
-      }).join('');
-
-      const rows = monthly.map((x) => `
-        <button type="button" onclick="goPersonMonth('${person.id}', ${x.idx})" class="flex w-full items-center justify-between rounded-2xl border border-slate-100 bg-white px-4 py-3 text-left shadow-soft hover:border-indigo-200">
-          <div>
-            <p class="text-sm font-bold text-slate-900">${x.fullLabel}</p>
-            <p class="mt-0.5 text-[11px] font-semibold text-emerald-700">Pago: ${brl(x.pago)} · <span class="text-rose-600">Falta: ${brl(x.resta)}</span></p>
-          </div>
-          <p class="text-sm font-extrabold ${st.text}">${brl(x.total)}</p>
-        </button>
-      `).join('');
-
+      const pid = isAdmin() ? (state.activePersonId || 'milena') : currentProfile.role;
+      const items = state.personItems.filter((x) => x.personId === pid);
+      const months = Array.from(new Set(items.map((x) => Number(x.mes || 0)))).sort((a, b) => a - b);
+      const maxVal = Math.max(1, ...months.map((m) => items.filter((x) => x.mes === m).reduce((a, b) => a + Number(b.valor || 0), 0)));
       return `
-        <section class="space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-extrabold text-slate-900">📊 Gráfico de Gastos — ${person.name}</h2>
-              <p class="text-xs text-slate-500">Acompanhe qual mês gastou mais e qual gastou menos</p>
-            </div>
-            <button type="button" onclick="backToPersonContas('${person.id}')" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50">
-              ← Contas
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div class="rounded-2xl border border-indigo-100 bg-indigo-50 p-4 shadow-soft">
-              <p class="text-[10px] font-bold uppercase text-indigo-700">Dívida Total Geral</p>
-              <p class="mt-1 text-xl font-extrabold text-indigo-900">${brl(totalGeral)}</p>
-              <p class="mt-1 text-[11px] font-semibold text-emerald-700">Pago: ${brl(totalPago)} · <span class="text-rose-600">Falta: ${brl(totalResta)}</span></p>
-            </div>
-            <div class="rounded-2xl border border-rose-100 bg-rose-50 p-4 shadow-soft">
-              <p class="text-[10px] font-bold uppercase text-rose-700">Mês que MAIS gastou</p>
-              <p class="mt-1 text-xl font-extrabold text-rose-600">${maiorMes ? brl(maiorMes.total) : 'R$ 0,00'}</p>
-              <p class="mt-1 text-[11px] font-bold text-rose-800">${maiorMes ? maiorMes.fullLabel : '-'}</p>
-            </div>
-            <div class="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 shadow-soft">
-              <p class="text-[10px] font-bold uppercase text-emerald-700">Mês que MENOS gastou</p>
-              <p class="mt-1 text-xl font-extrabold text-emerald-700">${menorMes ? brl(menorMes.total) : 'R$ 0,00'}</p>
-              <p class="mt-1 text-[11px] font-bold text-emerald-800">${menorMes ? menorMes.fullLabel : '-'}</p>
-            </div>
-          </div>
-
-          <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
-            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-extrabold text-slate-900">Evolução mês a mês</h3>
-              <div class="flex gap-3 text-[10px] font-bold">
-                <span class="flex items-center gap-1 text-rose-600"><i class="h-2.5 w-2.5 rounded-sm bg-rose-500"></i>Maior</span>
-                <span class="flex items-center gap-1 text-emerald-600"><i class="h-2.5 w-2.5 rounded-sm bg-emerald-500"></i>Menor</span>
-                <span class="flex items-center gap-1 text-indigo-600"><i class="h-2.5 w-2.5 rounded-sm bg-indigo-500"></i>Outros</span>
-              </div>
-            </div>
-            <div class="no-scrollbar flex items-end gap-1 overflow-x-auto pb-1">${bars || '<p class="w-full py-8 text-center text-xs text-slate-400">Sem dados para exibir.</p>'}</div>
-          </div>
-
-          <div class="space-y-2">
-            <h3 class="px-1 text-xs font-bold uppercase tracking-wider text-slate-500">Resumo por Mês</h3>
-            ${rows}
+        <section class="space-y-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
+          <h2 class="text-base font-extrabold text-slate-900">Gráfico por mês</h2>
+          <div class="no-scrollbar flex items-end gap-2 overflow-x-auto pt-4">
+            ${months.map((m) => {
+              const sum = items.filter((x) => x.mes === m).reduce((a, b) => a + Number(b.valor || 0), 0);
+              const h = Math.max(8, Math.round((sum / maxVal) * 100));
+              return `<div class="flex min-w-[46px] flex-col items-center gap-1"><span class="text-[10px] font-bold text-slate-600">${Math.round(sum)}</span><div class="flex h-32 w-full items-end justify-center"><div style="height:${h}%" class="w-5 rounded-t-lg bg-indigo-500"></div></div><span class="text-[10px] font-bold text-slate-500">${monthYearShort(m)}</span></div>`;
+            }).join('')}
           </div>
         </section>
       `;
-    }
-
-    function openPersonChart(pid) {
-      state.activePersonId = pid;
-      state.activeTab = 'pessoa_grafico';
-      saveState();
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function backToPersonContas(pid) {
-      state.activePersonId = pid;
-      state.activeTab = 'pessoas';
-      saveState();
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function goPersonMonth(pid, idx) {
-      state.activePersonId = pid;
-      state.personMonth = idx;
-      state.activeTab = 'pessoas';
-      saveState();
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderAjustes() {
-      const catChips = state.categories.map((c) => `
-        <div class="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm">
-          <span>${c}</span>
-          <button type="button" onclick="deleteCategory('${c.replace(/'/g, "\\'")}')" class="ml-1 text-slate-400 hover:text-rose-500" title="Remover">✕</button>
-        </div>
-      `).join('');
-
-      const peopleRows = state.people.map((p) => {
-        const ps = PERSON_STYLES[p.color] || PERSON_STYLES.indigo;
-        return `
-          <div class="flex items-center justify-between rounded-2xl border border-slate-100 bg-white px-3.5 py-3 shadow-sm">
-            <div class="flex items-center gap-2.5">
-              <span class="h-3 w-3 rounded-full ${ps.pill.split(' ')[0]}"></span>
-              <div>
-                <p class="text-sm font-bold text-slate-900">${p.name}</p>
-                <p class="text-[11px] text-slate-500">${p.note || 'Contas 2027'}</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-1">
-              <button type="button" onclick="openPersonModal('${p.id}')" class="rounded-lg p-1.5 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600" title="Editar">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H7v-3a2 2 0 01.586-1.414z"/>
-                </svg>
-              </button>
-              ${p.locked ? `<span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-400">Fixo</span>` : `
-                <button type="button" onclick="deletePerson('${p.id}')" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" title="Excluir">
-                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                  </svg>
-                </button>
-              `}
-            </div>
-          </div>
-        `;
-      }).join('');
-
       return `
-        <section class="space-y-4">
-          <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
-            <div class="mb-3 flex items-center justify-between">
-              <div>
-                <h2 class="text-sm font-extrabold text-slate-900">👥 Pessoas</h2>
-                <p class="text-[11px] text-slate-500">Adicione ou edite pessoas para controlar contas e empréstimos</p>
-              </div>
-              <button type="button" onclick="openPersonModal()" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">+ Pessoa</button>
-            </div>
-            <div class="space-y-2">${peopleRows}</div>
-          </div>
-
-          <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
-            <h2 class="text-sm font-extrabold text-slate-900">🏷️ Tipos / Categorias de Contas</h2>
-            <p class="mb-3 text-[11px] text-slate-500">Bancos, cartões ou contas personalizadas</p>
-            <form onsubmit="handleAddCategoryForm(event)" class="mb-3 flex gap-2">
-              <input id="new-cat-name" type="text" required placeholder="Ex: Nubank, Aluguel, Água..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
-              <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-700">Adicionar</button>
-            </form>
-            <div class="flex flex-wrap gap-2">${catChips}</div>
-          </div>
-          <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
-            <h2 class="text-sm font-extrabold text-slate-900">☁️ Backup do Site (JSON / Google Drive)</h2>
-            <p class="mb-3 text-[11px] text-slate-500">Salva pessoas, categorias, parcelas, empréstimos e comprovantes.</p>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="exportBackupJson()" class="rounded-xl bg-indigo-600 px-3.5 py-2.5 text-xs font-bold text-white hover:bg-indigo-700">
-                Baixar Backup (.json)
-              </button>
-              <label class="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100">
-                <span>Restaurar Backup</span>
-                <input type="file" accept="application/json,.json" class="hidden" onchange="importBackupJson(event)" />
-              </label>
-              <button type="button" onclick="uploadBackupToGoogleDrive()" class="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100">
-                Enviar ao Google Drive
-              </button>
-            </div>
-            <p class="mt-2 text-[10px] text-slate-400">Para envio direto ao Drive, preencha <code>GOOGLE_CLIENT_ID</code> no código HTML.</p>
-          </div>
+        <section class="space-y-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
+          <h2 class="text-sm font-extrabold text-slate-900">Categorias</h2>
+          <div class="flex flex-wrap gap-2">${state.categories.map((c) => `<span class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold">${c}</span>`).join('')}</div>
         </section>
       `;
-    }
-
-
-    function moveItemOrder(scope, id, delta) {
-      if (!isAdmin()) return;
-      const list = scope === 'mes' ? state.mesItems : state.personItems;
-      const idx = list.findIndex((x) => x.id === id);
-      if (idx === -1) return;
-      const current = list[idx];
-      let swapIdx = -1;
-      for (let i = idx + delta; i >= 0 && i < list.length; i += delta) {
-        const cand = list[i];
-        const sameScope = scope === 'mes'
-          ? (cand.mes === current.mes && cand.tipo === current.tipo && cand.banco === current.banco)
-          : (cand.personId === current.personId && cand.mes === current.mes && cand.banco === current.banco);
-        if (sameScope) {
-          swapIdx = i;
-          break;
-        }
-      }
-      if (swapIdx === -1) return;
-      state.sortByDate = false;
-      const tmp = list[idx];
-      list[idx] = list[swapIdx];
-      list[swapIdx] = tmp;
-      saveState();
-      render();
-      showToast(delta < 0 ? '↑ Movido para cima' : '↓ Movido para baixo');
-    }
-
-    function isDueToday(dataStr) {
-      if (!dataStr) return false;
-      const todayDay = new Date().getDate();
-      const matches = [...String(dataStr).matchAll(/\b(\d{1,2})\b/g)].map((m) => parseInt(m[1], 10));
-      return matches.includes(todayDay);
     }
 
     function renderDueDateAlerts() {
       const banner = document.getElementById('due-alert-banner');
       if (!banner || !currentProfile) return;
-      const dismissedKey = `due_alert_dismissed_${new Date().toISOString().slice(0, 10)}_${currentProfile.role}`;
-      if (sessionStorage.getItem(dismissedKey) === '1') {
-        banner.classList.add('hidden');
-        return;
-      }
-
-      const pool = isAdmin()
-        ? [...state.mesItems, ...state.personItems]
-        : state.personItems.filter((x) => x.personId === currentProfile.role);
-
-      const dueToday = pool.filter((it) => normalizeStatus(it.status) !== 'pago' && isDueToday(it.data));
-      if (!dueToday.length) {
-        banner.classList.add('hidden');
-        return;
-      }
-
-      const totalDue = dueToday.reduce((a, b) => a + Number(b.valor || 0), 0);
-      const preview = dueToday.slice(0, 3).map((x) => `${x.desc} (${x.banco})`).join(', ');
-      banner.innerHTML = `
-        <div class="flex items-start justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 shadow-soft">
-          <div class="min-w-0 flex-1">
-            <p class="text-xs font-extrabold uppercase tracking-wide text-amber-900">
-              ⏰ Vencimento hoje (${dueToday.length} ${dueToday.length === 1 ? 'conta' : 'contas'} · ${brl(totalDue)})
-            </p>
-            <p class="mt-0.5 truncate text-xs font-medium text-amber-800">${preview}${dueToday.length > 3 ? '...' : ''}</p>
-          </div>
-          <button type="button" onclick="dismissDueAlert('${dismissedKey}')" class="shrink-0 rounded-lg bg-amber-200/70 px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-300">
-            Ok
-          </button>
-        </div>
-      `;
+      const todayDay = new Date().getDate();
+      const pool = isAdmin() ? [...state.mesItems, ...state.personItems] : state.personItems.filter((x) => x.personId === currentProfile.role);
+      const due = pool.filter((it) => normalizeStatus(it.status) !== 'pago' && [...String(it.data || '').matchAll(/\b(\d{1,2})\b/g)].some((m) => parseInt(m[1], 10) === todayDay));
+      if (!due.length) { banner.classList.add('hidden'); return; }
+      banner.innerHTML = `<div class="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-bold text-amber-900">⏰ ${due.length} conta(s) vencem hoje (${brl(due.reduce((a, b) => a + Number(b.valor || 0), 0))})</div>`;
       banner.classList.remove('hidden');
-
-      if ('Notification' in window && Notification.permission === 'granted') {
-        const notifKey = `due_notif_sent_${new Date().toISOString().slice(0, 10)}`;
-        if (!sessionStorage.getItem(notifKey)) {
-          sessionStorage.setItem(notifKey, '1');
-          new Notification('Controle Financeiro — Vencimento hoje', {
-            body: `${dueToday.length} conta(s) vencem hoje (${brl(totalDue)}).`
-          });
-        }
-      }
-    }
-
-    function dismissDueAlert(key) {
-      sessionStorage.setItem(key, '1');
-      const banner = document.getElementById('due-alert-banner');
-      if (banner) banner.classList.add('hidden');
     }
 
     function render() {
       const main = document.getElementById('app-main');
-      if (state.activeTab === 'pessoa_grafico') {
-        main.innerHTML = renderPessoaGrafico();
-      } else if (!isAdmin()) {
-        main.innerHTML = renderPessoas();
-      } else if (state.activeTab === 'resumo') {
-        main.innerHTML = renderResumo();
-      } else if (state.activeTab === 'meses') {
-        main.innerHTML = renderMeses();
-      } else if (state.activeTab === 'pessoas') {
-        main.innerHTML = renderPessoas();
-      } else {
-        main.innerHTML = renderAjustes();
-      }
-
-      document.getElementById('sort-label').textContent = state.sortByDate ? 'Por data' : 'Por categoria';
+      if (state.activeTab === 'pessoa_grafico') main.innerHTML = renderPessoaGrafico();
+      else if (!isAdmin()) main.innerHTML = renderPessoas();
+      else if (state.activeTab === 'resumo') main.innerHTML = renderResumo();
+      else if (state.activeTab === 'meses') main.innerHTML = renderMeses();
+      else if (state.activeTab === 'pessoas') main.innerHTML = renderPessoas();
+      else main.innerHTML = renderAjustes();
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         const active = btn.dataset.tab === state.activeTab;
-        btn.className = `nav-btn ${btn.classList.contains('admin-only') ? 'admin-only' : ''} ${btn.classList.contains('user-only') ? 'user-only' : ''} flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition ${
-          active ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-50'
-        }`;
+        btn.className = `nav-btn ${btn.classList.contains('admin-only') ? 'admin-only' : ''} ${btn.classList.contains('user-only') ? 'user-only' : ''} flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition ${active ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500'}`;
       });
       applyRoleUI();
       renderDueDateAlerts();
     }
 
-    function goMonth(m) {
-      state.selectedMonth = m;
-      state.activeTab = 'meses';
-      saveState();
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    function goMonth(m) { state.selectedMonth = m; state.activeTab = 'meses'; saveState(); render(); }
+    function selectMonth(m) { state.selectedMonth = m; saveState(); render(); }
+    function selectPerson(pid) { state.activePersonId = pid; saveState(); render(); }
+    function selectPersonMonth(m) { state.personMonth = m; saveState(); render(); }
+
+    function populateScopeOptions() {
+      document.getElementById('item-scope-select').innerHTML = `<option value="mes">Meus Meses</option>` + state.people.map((p) => `<option value="person:${p.id}">Pessoa: ${p.name}</option>`).join('');
+    }
+    function populateCategoryOptions(selectedVal) {
+      const sel = document.getElementById('item-banco');
+      sel.innerHTML = state.categories.map((c) => `<option value="${c}">${c}</option>`).join('');
+      if (selectedVal && state.categories.includes(selectedVal)) sel.value = selectedVal;
+    }
+    function populateMonthOptions(scopeVal) {
+      const maxM = scopeVal.startsWith('person:') ? Math.max(35, ...getPersonAvailableMonths(scopeVal.replace('person:', ''))) + 12 : Math.max(35, ...getMesesAvailableMonths()) + 12;
+      document.getElementById('item-mes').innerHTML = Array.from({ length: maxM + 1 }, (_, i) => `<option value="${i}">${monthYearLabel(i)}</option>`).join('');
     }
 
-    function selectMonth(m) {
-      state.selectedMonth = m;
-      saveState();
-      render();
-    }
+    function openItemModal({ scope = 'mes', id = null, presetTipo = 'despesa', presetMes = null } = {}) {
+      if (!isAdmin()) return;
+      const modal = document.getElementById('modal-item');
+      const scopeSel = document.getElementById('item-scope-select');
+      populateScopeOptions();
+      const isMes = scope === 'mes';
+      scopeSel.value = scope;
+      document.getElementById('item-scope').value = scope;
+      document.getElementById('wrap-item-tipo').classList.toggle('hidden', !isMes);
+      populateMonthOptions(scope);
 
-    function selectPerson(pid) {
-      state.activePersonId = pid;
-      saveState();
-      render();
-    }
-
-    function selectPersonMonth(m) {
-      state.personMonth = m;
-      saveState();
-      render();
-    }
-
-    function toggleSortByDate() {
-      state.sortByDate = !state.sortByDate;
-      saveState();
-      render();
-      showToast(state.sortByDate ? 'Ordenando por data' : 'Agrupando por categoria');
-    }
-
-    function handleAddCategoryForm(e) {
-      e.preventDefault();
-      const input = document.getElementById('new-cat-name');
-      if (addCategory(input.value)) {
-        input.value = '';
-        render();
+      if (id) {
+        const it = (isMes ? state.mesItems : state.personItems).find((x) => String(x.id) === String(id));
+        if (!it) return;
+        document.getElementById('modal-item-title').textContent = 'Editar Lançamento';
+        document.getElementById('item-id').value = it.id;
+        document.getElementById('item-tipo').value = it.tipo || 'despesa';
+        document.getElementById('item-mes').value = it.mes;
+        populateCategoryOptions(it.banco || state.categories[0]);
+        document.getElementById('item-data').value = it.data || '';
+        document.getElementById('item-desc').value = it.desc || '';
+        document.getElementById('item-parcela').value = it.parcela || '';
+        document.getElementById('item-valor').value = it.valor;
+        document.getElementById('item-status').value = it.status || 'pendente';
+        document.getElementById('item-obs').value = it.obs || '';
+        document.getElementById('wrap-apply-forward').classList.remove('hidden');
+        scopeSel.disabled = true;
+      } else {
+        document.getElementById('modal-item-title').textContent = 'Novo Lançamento';
+        document.getElementById('item-id').value = '';
+        document.getElementById('item-tipo').value = presetTipo;
+        document.getElementById('item-mes').value = presetMes ?? (isMes ? state.selectedMonth : state.personMonth);
+        populateCategoryOptions(state.categories[0]);
+        document.getElementById('item-data').value = '';
+        document.getElementById('item-desc').value = '';
+        document.getElementById('item-parcela').value = '';
+        document.getElementById('item-valor').value = '';
+        document.getElementById('item-status').value = 'pendente';
+        document.getElementById('item-obs').value = '';
+        document.getElementById('wrap-apply-forward').classList.add('hidden');
+        scopeSel.disabled = false;
       }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    /*************************************************************************
-     * 6. EVENTOS (AUTH + APP)
-     *************************************************************************/
+    function closeItemModal() {
+      const modal = document.getElementById('modal-item');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openLoansModal(personId) {
+      activeLoanPersonId = personId;
+      const p = state.people.find((x) => x.id === personId);
+      document.getElementById('modal-obs-title').textContent = `💸 Empréstimos — ${p ? p.name : ''}`;
+      const list = state.personLoans.filter((x) => x.personId === personId);
+      const emp = list.filter((x) => x.tipo !== 'pagamento').reduce((a, b) => a + Number(b.valor || 0), 0);
+      const pag = list.filter((x) => x.tipo === 'pagamento').reduce((a, b) => a + Number(b.valor || 0), 0);
+      document.getElementById('emp-total-mais').textContent = brl(emp);
+      document.getElementById('emp-total-menos').textContent = brl(pag);
+      document.getElementById('emp-saldo').textContent = brl(emp - pag);
+      document.getElementById('obs-list').innerHTML = list.length ? list.map((it) => `
+        <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-3">
+          <div><p class="text-sm font-bold">${it.desc}</p><p class="text-[11px] text-slate-500">${formatDateBR(it.data)}</p>${it.comprovante ? `<button type="button" onclick="openLightbox('${it.id}')" class="mt-1 text-xs font-bold text-indigo-600">Ver comprovante</button>` : ''}</div>
+          <span class="text-sm font-extrabold ${it.tipo === 'pagamento' ? 'text-emerald-600' : 'text-violet-700'}">${it.tipo === 'pagamento' ? '-' : ''}${brl(it.valor)}</span>
+        </div>
+      `).join('') : '<p class="text-center text-xs text-slate-400">Sem registros.</p>';
+      const modal = document.getElementById('modal-obs');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEmpModal(id = null, presetTipo = 'emprestimo') {
+      if (!isAdmin()) return;
+      const modal = document.getElementById('modal-emp-form');
+      document.getElementById('emp-id').value = '';
+      document.getElementById('emp-tipo').value = presetTipo;
+      document.getElementById('emp-data').value = new Date().toISOString().split('T')[0];
+      document.getElementById('emp-desc').value = '';
+      document.getElementById('emp-valor').value = '';
+      currentEmpImage = '';
+      document.getElementById('emp-preview-wrap').classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeEmpModal() {
+      const modal = document.getElementById('modal-emp-form');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function openLightbox(id) {
+      const it = state.personLoans.find((x) => x.id === id);
+      if (!it?.comprovante) return;
+      document.getElementById('lightbox-title').textContent = it.desc;
+      document.getElementById('lightbox-img').src = it.comprovante;
+      const modal = document.getElementById('modal-lightbox');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('btn-sync-now').addEventListener('click', () => syncFromSupabase());
+    document.getElementById('btn-sort-toggle').addEventListener('click', () => { state.sortByDate = !state.sortByDate; saveState(); render(); });
+    document.getElementById('fab-novo').addEventListener('click', () => openItemModal({ scope: state.activeTab === 'pessoas' ? `person:${state.activePersonId}` : 'mes' }));
+    document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => { state.activeTab = btn.dataset.tab; saveState(); render(); }));
+    document.getElementById('close-modal-item').addEventListener('click', closeItemModal);
+    document.getElementById('cancel-modal-item').addEventListener('click', closeItemModal);
+    document.getElementById('close-modal-obs').addEventListener('click', () => { const m = document.getElementById('modal-obs'); m.classList.add('hidden'); m.classList.remove('flex'); });
+    document.getElementById('close-modal-emp').addEventListener('click', closeEmpModal);
+    document.getElementById('cancel-modal-emp').addEventListener('click', closeEmpModal);
+    document.getElementById('close-lightbox').addEventListener('click', () => { const m = document.getElementById('modal-lightbox'); m.classList.add('hidden'); m.classList.remove('flex'); });
+
+    document.getElementById('emp-file').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      currentEmpImage = await compressImageToBase64(f);
+      document.getElementById('emp-preview-img').src = currentEmpImage;
+      document.getElementById('emp-preview-wrap').classList.remove('hidden');
+      document.getElementById('emp-preview-wrap').classList.add('flex');
+    });
+
+    document.getElementById('form-emp').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      state.personLoans.push({
+        id: 'emp-' + Date.now(),
+        personId: activeLoanPersonId,
+        tipo: document.getElementById('emp-tipo').value,
+        data: document.getElementById('emp-data').value,
+        desc: document.getElementById('emp-desc').value.trim(),
+        valor: Math.abs(parseFloat(document.getElementById('emp-valor').value)),
+        comprovante: currentEmpImage
+      });
+      saveState();
+      await saveSharedState();
+      closeEmpModal();
+      openLoansModal(activeLoanPersonId);
+      showToast('✓ Empréstimo salvo');
+    });
+
+    document.getElementById('form-item').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const id = document.getElementById('item-id').value;
+      const scope = document.getElementById('item-scope').value;
+      const tipo = document.getElementById('item-tipo').value;
+      const mesNum = parseInt(document.getElementById('item-mes').value, 10);
+      const banco = document.getElementById('item-banco').value;
+      const data = document.getElementById('item-data').value.trim();
+      const desc = document.getElementById('item-desc').value.trim();
+      const parcela = document.getElementById('item-parcela').value.trim();
+      const valor = parseFloat(document.getElementById('item-valor').value);
+      const status = document.getElementById('item-status').value;
+      const obs = document.getElementById('item-obs').value.trim();
+      const applyForward = document.getElementById('item-apply-forward').checked;
+
+      const isMes = scope === 'mes';
+      const list = isMes ? state.mesItems : state.personItems;
+      const pid = isMes ? 'admin' : scope.replace('person:', '');
+      const toSave = [];
+
+      if (id) {
+        const it = list.find((x) => String(x.id) === String(id));
+        if (!it) return;
+        const snap = { ...it };
+        Object.assign(it, { mes: mesNum, label: monthYearLabel(mesNum), tipo, banco, data, desc, parcela, valor, status, obs });
+        toSave.push(it);
+        if (applyForward) {
+          const pNew = parseParcela(parcela);
+          for (const fut of getMatchingForwardItems(list, snap)) {
+            const off = Number(fut.mes) - mesNum;
+            Object.assign(fut, { banco, data, desc, valor, obs, parcela: pNew ? `${pNew.cur + off}/${pNew.tot}` : fut.parcela });
+            toSave.push(fut);
+          }
+        }
+      } else {
+        const seriesId = 's-' + Date.now();
+        const pNew = parseParcela(parcela);
+        const count = pNew && pNew.tot > pNew.cur ? (pNew.tot - pNew.cur + 1) : 1;
+        for (let k = 0; k < count; k++) {
+          const fm = mesNum + k;
+          const item = {
+            id: `${isMes ? 'm' : 'p'}-${Date.now()}-${k}`,
+            seriesId,
+            personId: pid,
+            mes: fm,
+            label: monthYearLabel(fm),
+            tipo,
+            banco,
+            data,
+            desc,
+            parcela: pNew ? `${pNew.cur + k}/${pNew.tot}` : parcela,
+            valor,
+            status: k === 0 ? status : 'pendente',
+            obs
+          };
+          list.push(item);
+          toSave.push(item);
+        }
+      }
+
+      saveState();
+      closeItemModal();
+      render();
+      for (const item of toSave) await persistTransaction(scope, item);
+      showToast('✓ Salvo e sincronizado');
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => { const m = document.getElementById('modal-reset'); m.classList.remove('hidden'); m.classList.add('flex'); });
+    document.getElementById('cancel-reset').addEventListener('click', () => { const m = document.getElementById('modal-reset'); m.classList.add('hidden'); m.classList.remove('flex'); });
+    document.getElementById('confirm-reset').addEventListener('click', async () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      const m = document.getElementById('modal-reset'); m.classList.add('hidden'); m.classList.remove('flex');
+      await loadSharedState();
+      await syncFromSupabase();
+      showToast('Cache limpo e sincronizado');
+    });
+
     document.getElementById('form-login').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const email = document.getElementById('login-email').value.trim();
-      const password = document.getElementById('login-password').value;
-      const errEl = document.getElementById('login-error');
-      errEl.textContent = '';
-
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        errEl.textContent = error.message;
-        return;
-      }
+      document.getElementById('login-error').textContent = '';
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById('login-email').value.trim(),
+        password: document.getElementById('login-password').value
+      });
+      if (error) { document.getElementById('login-error').textContent = error.message; return; }
       await bootAuthenticatedSession();
     });
 
@@ -2343,444 +1194,20 @@
         document.getElementById('auth-screen').classList.remove('hidden');
         return;
       }
-      const { data: profile, error: profileError } = await sb.from('profiles').select('*').eq('id', user.id).single();
-      if (profileError || !profile || !['admin', 'milena', 'gabi'].includes(profile.role)) {
-        currentProfile = null;
+      const { data: profile, error } = await sb.from('profiles').select('*').eq('id', user.id).single();
+      if (error || !profile || !['admin', 'milena', 'gabi'].includes(profile.role)) {
         await sb.auth.signOut();
-        document.getElementById('app-shell').classList.add('hidden');
-        document.getElementById('auth-screen').classList.remove('hidden');
-        document.getElementById('login-error').textContent = 'Perfil não cadastrado ou sem permissão. Peça ao administrador para conferir seu acesso.';
+        document.getElementById('login-error').textContent = 'Perfil sem permissão.';
         return;
       }
       currentProfile = profile;
-
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       applyRoleUI();
       await loadSharedState();
       render();
-      if ('Notification' in window && Notification.permission === 'default') {
-        try { await Notification.requestPermission(); } catch {}
-      }
       await syncFromSupabase();
       subscribeRealtime();
-    }
-
-    document.querySelectorAll('.nav-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.activeTab = btn.dataset.tab;
-        saveState();
-        render();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
-
-    document.getElementById('btn-sort-toggle').addEventListener('click', toggleSortByDate);
-
-    document.getElementById('fab-novo').addEventListener('click', () => {
-      const scope = state.activeTab === 'pessoas' ? `person:${state.activePersonId}` : 'mes';
-      openItemModal({ scope });
-    });
-
-    document.getElementById('item-scope-select').addEventListener('change', (e) => {
-      const sc = e.target.value;
-      document.getElementById('item-scope').value = sc;
-      document.getElementById('wrap-item-tipo').classList.toggle('hidden', sc !== 'mes');
-      populateMonthOptions(sc);
-    });
-
-    document.getElementById('btn-inline-new-cat').addEventListener('click', () => {
-      const box = document.getElementById('inline-cat-box');
-      box.classList.toggle('hidden');
-      box.classList.toggle('flex');
-    });
-
-    document.getElementById('inline-cat-save').addEventListener('click', () => {
-      const inp = document.getElementById('inline-cat-input');
-      const val = inp.value.trim();
-      if (addCategory(val)) {
-        populateCategoryOptions(val);
-        inp.value = '';
-        document.getElementById('inline-cat-box').classList.add('hidden');
-        document.getElementById('inline-cat-box').classList.remove('flex');
-      }
-    });
-
-    document.getElementById('close-modal-item').addEventListener('click', closeItemModal);
-    document.getElementById('cancel-modal-item').addEventListener('click', closeItemModal);
-
-    document.getElementById('form-item').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!isAdmin()) return;
-      const id = document.getElementById('item-id').value;
-      const scope = document.getElementById('item-scope').value;
-      const tipo = document.getElementById('item-tipo').value;
-      const mesNum = parseInt(document.getElementById('item-mes').value, 10);
-      const banco = document.getElementById('item-banco').value;
-      const data = document.getElementById('item-data').value.trim();
-      const desc = document.getElementById('item-desc').value.trim();
-      const parcela = document.getElementById('item-parcela').value.trim();
-      const valor = parseFloat(document.getElementById('item-valor').value);
-      const status = document.getElementById('item-status').value;
-      const obs = document.getElementById('item-obs').value.trim();
-
-      if (!desc || isNaN(valor)) return;
-
-      let savedItem;
-      const applyForward = document.getElementById('item-apply-forward').checked;
-
-      async function propagateForward(list, origSnapshot, targetItem, isPerson) {
-        const matches = getMatchingForwardItems(list, origSnapshot);
-        const pNew = parseParcela(parcela);
-        const startMes = Number(targetItem.mes || 0);
-        const seriesId = origSnapshot.seriesId || targetItem.seriesId || ('s-' + Date.now());
-        targetItem.seriesId = seriesId;
-
-        for (const fut of matches) {
-          const offset = Number(fut.mes) - startMes;
-          const nextParcela = pNew ? `${pNew.cur + offset}/${pNew.tot}` : fut.parcela;
-          fut.seriesId = seriesId;
-          fut.banco = banco;
-          fut.data = data;
-          fut.desc = desc;
-          fut.valor = valor;
-          fut.obs = obs;
-          if (pNew) fut.parcela = nextParcela;
-          if (!isPerson) fut.tipo = tipo;
-          if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(fut.id))) {
-            await sb.from('transactions').update({ amount: Number(valor), description: desc, category: banco }).eq('id', fut.id);
-          }
-        }
-
-        // Se aumentou ou definiu quantidade de parcelas (ex: 1/24), gera meses futuros que faltam (com virada de ano)
-        if (pNew && pNew.tot > pNew.cur) {
-          const existingOffsets = new Set(matches.map((x) => Number(x.mes) - startMes));
-          for (let off = 1; off <= (pNew.tot - pNew.cur); off++) {
-            if (existingOffsets.has(off)) continue;
-            const futMes = startMes + off;
-            if (isPerson) {
-              const pid = targetItem.personId;
-              list.push({
-                id: `p-${Date.now()}-${off}`,
-                seriesId,
-                personId: pid,
-                mes: futMes,
-                label: monthYearLabel(futMes),
-                banco,
-                data,
-                desc,
-                parcela: `${pNew.cur + off}/${pNew.tot}`,
-                valor,
-                status: 'pendente',
-                obs
-              });
-            } else {
-              list.push({
-                id: `m-${Date.now()}-${off}`,
-                seriesId,
-                mes: futMes,
-                label: monthYearLabel(futMes),
-                tipo,
-                banco,
-                data,
-                desc,
-                parcela: `${pNew.cur + off}/${pNew.tot}`,
-                valor,
-                status: 'pendente',
-                obs
-              });
-            }
-          }
-        }
-        return matches.length;
-      }
-
-      let propagatedCount = 0;
-      if (scope === 'mes') {
-        if (id) {
-          const it = state.mesItems.find((x) => x.id === id);
-          if (it) {
-            const origSnapshot = { ...it };
-            Object.assign(it, { mes: mesNum, tipo, banco, data, desc, parcela, valor, status, obs });
-            savedItem = it;
-            await persistTransaction(scope, it);
-            if (applyForward) {
-              propagatedCount = await propagateForward(state.mesItems, origSnapshot, it, false);
-            }
-          }
-        } else {
-          const seriesId = 's-' + Date.now();
-          const pNew = parseParcela(parcela);
-          savedItem = { id: 'm-' + Date.now(), seriesId, mes: mesNum, label: monthYearLabel(mesNum), tipo, banco, data, desc, parcela, valor, status, obs };
-          state.mesItems.push(savedItem);
-          if (pNew && pNew.tot > pNew.cur) {
-            for (let off = 1; off <= (pNew.tot - pNew.cur); off++) {
-              const fm = mesNum + off;
-              state.mesItems.push({
-                id: `m-${Date.now()}-${off}`,
-                seriesId,
-                mes: fm,
-                label: monthYearLabel(fm),
-                tipo,
-                banco,
-                data,
-                desc,
-                parcela: `${pNew.cur + off}/${pNew.tot}`,
-                valor,
-                status: 'pendente',
-                obs
-              });
-            }
-          }
-          state.selectedMonth = mesNum;
-          state.activeTab = 'meses';
-        }
-      } else {
-        const pid = scope.replace('person:', '');
-        const label = monthYearLabel(mesNum);
-        if (id) {
-          const it = state.personItems.find((x) => x.id === id);
-          if (it) {
-            const origSnapshot = { ...it };
-            Object.assign(it, { mes: mesNum, label, banco, data, desc, parcela, valor, status, obs });
-            savedItem = it;
-            await persistTransaction(scope, it);
-            if (applyForward) {
-              propagatedCount = await propagateForward(state.personItems, origSnapshot, it, true);
-            }
-          }
-        } else {
-          const seriesId = 's-' + Date.now();
-          const pNew = parseParcela(parcela);
-          savedItem = { id: 'p-' + Date.now(), seriesId, personId: pid, mes: mesNum, label, banco, data, desc, parcela, valor, status, obs };
-          state.personItems.push(savedItem);
-          if (pNew && pNew.tot > pNew.cur) {
-            for (let off = 1; off <= (pNew.tot - pNew.cur); off++) {
-              const fm = mesNum + off;
-              state.personItems.push({
-                id: `p-${Date.now()}-${off}`,
-                seriesId,
-                personId: pid,
-                mes: fm,
-                label: monthYearLabel(fm),
-                banco,
-                data,
-                desc,
-                parcela: `${pNew.cur + off}/${pNew.tot}`,
-                valor,
-                status: 'pendente',
-                obs
-              });
-            }
-          }
-          state.activePersonId = pid;
-          state.personMonth = mesNum;
-          state.activeTab = 'pessoas';
-        }
-      }
-
-      saveState();
-      closeItemModal();
-      showToast(id ? (propagatedCount > 0 ? `✓ Atualizado aqui e em +${propagatedCount} mês(es) para frente!` : '✓ Lançamento atualizado!') : '✓ Lançamento adicionado!');
-      render();
-      if (savedItem) {
-        const targetList = scope === 'mes' ? state.mesItems : state.personItems;
-        const series = savedItem.seriesId;
-        const changed = id && applyForward && series
-          ? targetList.filter(x => x.id === savedItem.id || x.seriesId === series)
-          : (id ? [savedItem] : (series ? targetList.filter(x => x.seriesId === series) : [savedItem]));
-        for (const itemToSave of changed) await persistTransaction(scope, itemToSave);
-      }
-    });
-
-    // Modal Pessoa
-    document.getElementById('close-modal-person').addEventListener('click', closePersonModal);
-    document.getElementById('cancel-modal-person').addEventListener('click', closePersonModal);
-    document.getElementById('form-person').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!isAdmin()) return;
-      const id = document.getElementById('person-id').value;
-      const name = document.getElementById('person-name').value.trim();
-      const color = document.getElementById('person-color').value;
-      const note = document.getElementById('person-note').value.trim();
-      if (!name) return;
-
-      if (id) {
-        const p = state.people.find((x) => x.id === id);
-        if (p) Object.assign(p, { name, color, note });
-      } else {
-        const newId = 'pessoa-' + Date.now();
-        state.people.push({ id: newId, name, color, note, mode: 'month2027', locked: false });
-        state.activePersonId = newId;
-        state.activeTab = 'pessoas';
-      }
-
-      saveState();
-      closePersonModal();
-      showToast(id ? '✓ Pessoa atualizada!' : '✓ Nova pessoa adicionada!');
-      render();
-    });
-
-    // Empréstimos / Comprovantes
-    document.getElementById('close-modal-obs').addEventListener('click', () => {
-      document.getElementById('modal-obs').classList.add('hidden');
-      document.getElementById('modal-obs').classList.remove('flex');
-    });
-    document.getElementById('close-modal-emp').addEventListener('click', closeEmpModal);
-    document.getElementById('cancel-modal-emp').addEventListener('click', closeEmpModal);
-    document.getElementById('close-lightbox').addEventListener('click', () => {
-      document.getElementById('modal-lightbox').classList.add('hidden');
-      document.getElementById('modal-lightbox').classList.remove('flex');
-    });
-
-    document.getElementById('emp-file').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        currentEmpImage = await compressImageToBase64(file);
-        document.getElementById('emp-preview-img').src = currentEmpImage;
-        document.getElementById('emp-preview-wrap').classList.remove('hidden');
-        document.getElementById('emp-preview-wrap').classList.add('flex');
-        showToast('Comprovante carregado!');
-      } catch {
-        showToast('Não foi possível ler esta imagem.');
-      }
-    });
-
-    document.getElementById('emp-remove-img').addEventListener('click', () => {
-      currentEmpImage = '';
-      document.getElementById('emp-file').value = '';
-      document.getElementById('emp-preview-wrap').classList.add('hidden');
-      document.getElementById('emp-preview-wrap').classList.remove('flex');
-    });
-
-    document.getElementById('form-emp').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!isAdmin()) return;
-      const id = document.getElementById('emp-id').value;
-      const tipo = document.getElementById('emp-tipo').value;
-      const data = document.getElementById('emp-data').value;
-      const desc = document.getElementById('emp-desc').value.trim();
-      const valor = Math.abs(parseFloat(document.getElementById('emp-valor').value));
-      if (!desc || isNaN(valor)) return;
-
-      if (id) {
-        const it = state.personLoans.find((x) => x.id === id);
-        if (it) Object.assign(it, { tipo, data, desc, valor, comprovante: currentEmpImage });
-      } else {
-        state.personLoans.push({
-          id: 'emp-' + Date.now(),
-          personId: activeLoanPersonId,
-          tipo, data, desc, valor, comprovante: currentEmpImage
-        });
-      }
-
-      if (saveState()) {
-        closeEmpModal();
-        renderLoansList();
-        if (state.activeTab === 'pessoas') render();
-        showToast(id ? '✓ Registro atualizado!' : '✓ Registro salvo!');
-      }
-    });
-
-    // Reset modal
-    const resetModal = document.getElementById('modal-reset');
-    document.getElementById('btn-reset').addEventListener('click', () => {
-      if (!isAdmin()) return;
-      resetModal.classList.remove('hidden');
-      resetModal.classList.add('flex');
-    });
-    document.getElementById('cancel-reset').addEventListener('click', () => {
-      resetModal.classList.add('hidden');
-      resetModal.classList.remove('flex');
-    });
-    document.getElementById('confirm-reset').addEventListener('click', () => {
-      state = createInitialState();
-      saveState();
-      resetModal.classList.add('hidden');
-      resetModal.classList.remove('flex');
-      showToast('Dados originais restaurados!');
-      render();
-    });
-
-
-    /*************************************************************************
-     * 7. BACKUP LOCAL (.JSON) & GOOGLE DRIVE API
-     *************************************************************************/
-    const GOOGLE_CLIENT_ID = ''; // Cole aqui o OAuth Client ID Web do Google Cloud Console
-
-    function buildBackupPayload() {
-      return {
-        app: 'Controle Financeiro 2027',
-        version: 'v9',
-        exportedAt: new Date().toISOString(),
-        state
-      };
-    }
-
-    function exportBackupJson() {
-      if (!isAdmin()) return;
-      const blob = new Blob([JSON.stringify(buildBackupPayload(), null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const date = new Date().toISOString().slice(0, 10);
-      a.href = url;
-      a.download = `backup-controle-financeiro-${date}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('✓ Backup .json gerado!');
-    }
-
-    function importBackupJson(event) {
-      if (!isAdmin()) return;
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          const nextState = parsed.state || parsed;
-          if (!Array.isArray(nextState.mesItems) || !Array.isArray(nextState.people)) {
-            showToast('Arquivo de backup inválido.');
-            return;
-          }
-          state = { ...createInitialState(), ...nextState };
-          saveState();
-          render();
-          showToast('✓ Backup restaurado!');
-        } catch {
-          showToast('Não foi possível ler o JSON.');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    async function uploadBackupToGoogleDrive() {
-      if (!isAdmin()) return;
-      if (!GOOGLE_CLIENT_ID || !window.google?.accounts?.oauth2) {
-        exportBackupJson();
-        showToast('Configure GOOGLE_CLIENT_ID para envio direto; baixei o .json.');
-        return;
-      }
-      const tokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: GOOGLE_CLIENT_ID,
-        scope: 'https://www.googleapis.com/auth/drive.file',
-        callback: async (resp) => {
-          if (!resp.access_token) return;
-          const date = new Date().toISOString().slice(0, 10);
-          const metadata = { name: `backup-controle-financeiro-${date}.json`, mimeType: 'application/json' };
-          const form = new FormData();
-          form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-          form.append('file', new Blob([JSON.stringify(buildBackupPayload(), null, 2)], { type: 'application/json' }));
-          const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${resp.access_token}` },
-            body: form
-          });
-          showToast(r.ok ? '✓ Enviado ao Google Drive!' : 'Falha ao enviar ao Drive.');
-        }
-      });
-      tokenClient.requestAccessToken();
     }
 
     window.addEventListener('DOMContentLoaded', bootAuthenticatedSession);
