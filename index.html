@@ -968,11 +968,11 @@
           const late = st === 'atrasado';
           const chkStyle = done ? chkClass : (late ? 'bg-rose-500 border-rose-500 text-white' : 'border-slate-300 bg-white text-slate-400');
           return `
-            <div class="border-t border-slate-100 px-3.5 py-3 ${done ? 'bg-slate-50/70' : (late ? 'bg-rose-50/40' : 'bg-white')}">
+            <div class="border-t border-slate-100 px-3.5 py-3 ${done ? 'bg-slate-50/70' : (late ? 'bg-rose-50 border-l-4 border-l-rose-500' : 'bg-white')}">
               <div class="flex items-start gap-2.5">
                 ${admin
-                  ? `<button type="button" onclick="toggleStatus('${scope}', '${it.id}')" class="chk-btn mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 ${chkStyle}">${done ? '✓' : (late ? '!' : '•')}</button>`
-                  : `<span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-xs">${done ? '✓' : (late ? '!' : '•')}</span>`
+                  ? `<button type="button" onclick="toggleStatus('${scope}', '${it.id}')" class="chk-btn mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 font-extrabold ${chkStyle}">${done ? '✓' : (late ? '!' : '•')}</button>`
+                  : `<span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 font-extrabold ${late ? 'bg-rose-500 border-rose-500 text-white shadow-sm' : (done ? chkClass : 'border-slate-300 bg-white text-slate-400')}">${done ? '✓' : (late ? '!' : '•')}</span>`
                 }
                 <div class="min-w-0 flex-1">
                   <div class="flex items-start justify-between gap-2">
@@ -1355,8 +1355,11 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
       const myRole = currentProfile?.role || '';
       return (state.notifications || []).filter((n) => {
         if (Array.isArray(n.deletedBy) && n.deletedBy.includes(myRole)) return false;
-        if (isAdmin()) return true;
-        return n.targetRole === myRole;
+        // Só mostra se for direcionada para mim E não tiver sido enviada por mim mesmo
+        if (n.targetRole && n.targetRole !== myRole) return false;
+        if (!n.targetRole && myRole !== 'admin') return false;
+        if (n.actorRole && n.actorRole === myRole && n.kind !== 'duvida' && n.kind !== 'erro') return false;
+        return true;
       });
     }
 
