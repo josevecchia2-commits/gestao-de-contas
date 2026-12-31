@@ -388,9 +388,10 @@
         📲 Ativar notificações no celular
       </button>
       <div id="notif-list" class="flex-1 space-y-2 overflow-y-auto pr-1"></div>
-      <div class="mt-3 flex gap-2 border-t border-slate-100 pt-3">
-        <button type="button" onclick="markAllNotifsRead()" class="w-1/2 rounded-xl bg-slate-100 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-200">Marcar como lidas</button>
-        <button type="button" onclick="closeNotifModal(); openChatModal();" class="w-1/2 rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white hover:bg-indigo-700">Abrir Chat</button>
+      <div class="mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3">
+        <button type="button" onclick="markAllNotifsRead()" class="rounded-xl bg-slate-100 py-2.5 text-[11px] font-bold text-slate-700 hover:bg-slate-200">Marcar lidas</button>
+        <button type="button" onclick="clearAllNotifications()" class="rounded-xl bg-rose-50 py-2.5 text-[11px] font-bold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100">🗑️ Limpar tudo</button>
+        <button type="button" onclick="closeNotifModal(); openChatModal();" class="rounded-xl bg-indigo-600 py-2.5 text-[11px] font-bold text-white hover:bg-indigo-700">Abrir Chat</button>
       </div>
     </div>
   </div>
@@ -403,7 +404,10 @@
           <h2 id="chat-modal-title" class="text-lg font-extrabold text-slate-900">💬 Chat Privado</h2>
           <p id="chat-modal-sub" class="text-xs font-medium text-slate-500">Conversa privada com o Administrador</p>
         </div>
-        <button type="button" onclick="document.getElementById('modal-chat').classList.add('hidden'); document.getElementById('modal-chat').classList.remove('flex');" class="rounded-full bg-slate-100 p-2 text-slate-500 hover:bg-slate-200">✕</button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="clearCurrentChatThread()" title="Apagar toda esta conversa" class="rounded-xl bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100">🗑️ Limpar</button>
+          <button type="button" onclick="document.getElementById('modal-chat').classList.add('hidden'); document.getElementById('modal-chat').classList.remove('flex');" class="rounded-full bg-slate-100 p-2 text-slate-500 hover:bg-slate-200">✕</button>
+        </div>
       </div>
 
       <!-- Abas de Contatos (visível apenas para Admin) -->
@@ -1347,20 +1351,9 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
 
     function renderNotificationsBanner() {
       const el = document.getElementById('live-notif-bar');
-      if (!el || !currentProfile) return;
-      const list = state.notifications || [];
-      if (!list.length) { el.classList.add('hidden'); return; }
-      const top = list[0];
-      el.innerHTML = `
-        <div class="flex items-center justify-between gap-2 rounded-2xl border border-indigo-200 bg-indigo-50/90 px-3.5 py-2.5 text-xs text-indigo-950 shadow-soft">
-          <div class="min-w-0">
-            <span class="font-extrabold">🔔 ${top.title}:</span>
-            <span class="font-medium">${top.body}</span>
-          </div>
-          <button type="button" onclick="openChatModal()" class="shrink-0 rounded-xl bg-indigo-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-indigo-700">Chat (${(state.messages || []).length})</button>
-        </div>
-      `;
-      el.classList.remove('hidden');
+      if (!el) return;
+      el.innerHTML = '';
+      el.classList.add('hidden');
     }
 
     function getMyVisibleMessages(peerFilter = null) {
@@ -1427,6 +1420,32 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
       modal.classList.add('flex');
     }
 
+    async function deleteChatMessage(id) {
+      state.messages = (state.messages || []).filter((m) => String(m.id) !== String(id));
+      saveState();
+      await saveSharedState(true);
+      updateBadges();
+      renderChatContacts();
+      renderChatMessages();
+      showToast('Mensagem apagada');
+    }
+
+    async function clearCurrentChatThread() {
+      const peer = isAdmin() ? (activeChatPeer || 'milena') : (currentProfile?.role || '');
+      const visible = getMyVisibleMessages();
+      if (!visible.length) return;
+      if (!confirm('Apagar todas as mensagens desta conversa?')) return;
+      const idsToRemove = new Set(visible.map((m) => String(m.id)));
+      state.messages = (state.messages || []).filter((m) => !idsToRemove.has(String(m.id)));
+      saveState();
+      localStorage.setItem('read_msg_count_2027', String(getMyVisibleMessages().length));
+      await saveSharedState(true);
+      updateBadges();
+      renderChatContacts();
+      renderChatMessages();
+      showToast('✓ Conversa apagada');
+    }
+
     function renderChatMessages() {
       const box = document.getElementById('chat-messages');
       if (!box) return;
@@ -1439,9 +1458,12 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
         return `
           <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
             <div class="max-w-[85%] rounded-2xl border p-3.5 shadow-sm ${isMine ? 'border-violet-200 bg-violet-600 text-white' : 'border-slate-200 bg-white text-slate-900'}">
-              <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-extrabold ${isMine ? 'text-violet-100' : 'text-slate-600'}">${m.sender}</span>
-                <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${isMine ? 'bg-white/20 text-white' : badgeCls}">${badgeTxt}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${isMine ? 'bg-white/20 text-white' : badgeCls}">${badgeTxt}</span>
+                  <button type="button" onclick="deleteChatMessage('${m.id}')" title="Apagar mensagem" class="rounded p-0.5 text-xs ${isMine ? 'text-violet-200 hover:bg-white/20 hover:text-white' : 'text-slate-400 hover:bg-rose-100 hover:text-rose-600'}">🗑️</button>
+                </div>
               </div>
               ${m.itemRef ? `<p class="mt-1.5 rounded-lg px-2 py-1 text-xs font-bold ${isMine ? 'bg-white/15 text-white' : 'bg-indigo-50 text-indigo-700'}">Conta: ${m.itemRef}</p>` : ''}
               <p class="mt-1.5 text-[15px] leading-relaxed">${m.text}</p>
@@ -1520,17 +1542,44 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
       showToast('✓ Notificações marcadas como lidas');
     }
 
+    async function deleteNotification(id) {
+      state.notifications = (state.notifications || []).filter((n) => String(n.id) !== String(id));
+      saveState();
+      localStorage.setItem('read_notif_count_2027', String(state.notifications.length));
+      await saveSharedState(true);
+      updateBadges();
+      renderNotificationsList();
+      showToast('Notificação apagada');
+    }
+
+    async function clearAllNotifications() {
+      if (!(state.notifications || []).length) return;
+      if (!confirm('Apagar todas as notificações?')) return;
+      state.notifications = [];
+      saveState();
+      localStorage.setItem('read_notif_count_2027', '0');
+      await saveSharedState(true);
+      updateBadges();
+      renderNotificationsList();
+      showToast('✓ Notificações apagadas');
+    }
+
     function renderNotificationsList() {
       const box = document.getElementById('notif-list');
       if (!box) return;
       const list = state.notifications || [];
       box.innerHTML = list.length ? list.map((n) => `
         <div class="rounded-2xl border border-slate-200/80 bg-slate-50 p-3 text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-extrabold text-slate-900">${n.title}</span>
-            <span class="text-[10px] font-medium text-slate-400">${n.actor || ''}</span>
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-slate-900">${n.title}</span>
+                <span class="text-[10px] font-medium text-slate-400">${n.actor || ''}</span>
+              </div>
+              <p class="mt-1 text-slate-700">${n.body}</p>
+            </div>
+            <button type="button" onclick="deleteNotification('${n.id}')" title="Apagar notificação" class="shrink-0 rounded-lg p-1 text-slate-400 hover:bg-rose-100 hover:text-rose-600">🗑️</button>
           </div>
-          <p class="mt-1 text-slate-700">${n.body}</p>
         </div>
       `).join('') : '<p class="py-8 text-center text-xs text-slate-400">Nenhuma notificação ainda.</p>';
     }
