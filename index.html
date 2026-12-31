@@ -33,7 +33,7 @@
     .modal-backdrop { background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(4px); }
   </style>
 </head>
-<body class="min-h-screen pb-28">
+<body class="min-h-screen overflow-x-hidden pb-28">
   <!-- Login -->
   <div id="auth-screen" class="flex min-h-screen items-center justify-center px-4 py-8">
     <div class="w-full max-w-sm rounded-3xl border border-slate-200/80 bg-white p-6 shadow-card">
@@ -69,35 +69,29 @@
   <!-- App -->
   <div id="app-shell" class="hidden">
     <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-      <div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-        <div class="flex items-center gap-2.5">
-          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md shadow-blue-500/25">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <div class="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 py-2.5">
+        <div class="flex min-w-0 items-center gap-2">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md shadow-blue-500/25">
+            <svg class="h-4.5 w-4.5" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 1v8m0 0v1m9-5a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <h1 class="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base whitespace-nowrap">
+              <h1 class="truncate text-xs font-extrabold tracking-tight text-slate-900 sm:text-base">
                 Gestão <span class="text-indigo-600">de Contas</span>
               </h1>
-              <span id="user-name" class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700"></span>
+              <span id="user-name" class="shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-bold text-indigo-700"></span>
             </div>
-            <p id="live-date-label" class="text-[11px] font-semibold text-slate-700"></p>
-            <p id="sync-status" class="text-[10px] font-medium text-slate-400">Sincronizado em tempo real</p>
+            <p id="live-date-label" class="truncate text-[10px] font-semibold text-slate-700"></p>
+            <p id="sync-status" class="truncate text-[9px] font-medium text-slate-400">Sincronizado em tempo real</p>
           </div>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button id="btn-bell" type="button" onclick="openNotifModal()" title="Notificações" class="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50 active:scale-95">
-            <svg class="h-4.5 w-4.5" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-            </svg>
-            <span id="bell-badge" class="hidden absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-extrabold text-white ring-2 ring-white">0</span>
-          </button>
-          <button id="btn-reset" type="button" class="admin-only flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm hover:bg-slate-50 active:scale-95">
+        <div class="flex shrink-0 items-center gap-1.5">
+          <button id="btn-reset" type="button" class="admin-only flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-[10px] font-semibold text-slate-700 shadow-sm hover:bg-slate-50 active:scale-95">
             <span>Restaurar</span>
           </button>
-          <button id="btn-logout" type="button" class="rounded-full bg-slate-900 px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm hover:bg-slate-800 active:scale-95">
+          <button id="btn-logout" type="button" class="rounded-full bg-slate-900 px-3 py-1.5 text-[10px] font-bold text-white shadow-sm hover:bg-slate-800 active:scale-95">
             Sair
           </button>
         </div>
@@ -107,6 +101,14 @@
     <div id="due-alert-banner" class="mx-auto mt-3 hidden max-w-3xl px-4"></div>
     <div id="live-notif-bar" class="mx-auto mt-2 hidden max-w-3xl px-4"></div>
     <main id="app-main" class="mx-auto max-w-3xl px-4 pt-3"></main>
+
+    <!-- Balão Flutuante Arrastável do Sino -->
+    <button id="fab-bell" type="button" title="Notificações (arraste para mover)" class="fixed right-4 top-20 z-40 flex h-12 w-12 cursor-grab items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 shadow-lg shadow-slate-900/20 active:cursor-grabbing active:scale-95 touch-none">
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+      </svg>
+      <span id="bell-badge" class="hidden absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold text-white ring-2 ring-white">0</span>
+    </button>
 
     <!-- Balão de Chat Flutuante (para todos) -->
     <button id="fab-chat" type="button" onclick="openChatModal()" title="Abrir Chat" class="fixed bottom-20 left-4 z-30 flex items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/35 transition hover:bg-indigo-700 active:scale-95 sm:left-8">
@@ -2068,8 +2070,66 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
       if (!document.hidden) updateLiveDateHeader();
     });
 
+    function initDraggableBell() {
+      const bell = document.getElementById('fab-bell');
+      if (!bell) return;
+      const POS_KEY = 'bell_bubble_pos_2027';
+      try {
+        const saved = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+        if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+          const maxL = Math.max(8, window.innerWidth - bell.offsetWidth - 8);
+          const maxT = Math.max(68, window.innerHeight - bell.offsetHeight - 84);
+          bell.style.left = Math.min(maxL, Math.max(8, saved.left)) + 'px';
+          bell.style.top = Math.min(maxT, Math.max(68, saved.top)) + 'px';
+          bell.style.right = 'auto';
+        }
+      } catch {}
+
+      let dragging = false;
+      let moved = false;
+      let startX = 0, startY = 0, origL = 0, origT = 0;
+
+      bell.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        moved = false;
+        const rect = bell.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origL = rect.left;
+        origT = rect.top;
+        bell.setPointerCapture(e.pointerId);
+      });
+
+      bell.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.hypot(dx, dy) > 6) moved = true;
+        const maxL = Math.max(8, window.innerWidth - bell.offsetWidth - 8);
+        const maxT = Math.max(68, window.innerHeight - bell.offsetHeight - 84);
+        const nextL = Math.min(maxL, Math.max(8, origL + dx));
+        const nextT = Math.min(maxT, Math.max(68, origT + dy));
+        bell.style.left = nextL + 'px';
+        bell.style.top = nextT + 'px';
+        bell.style.right = 'auto';
+      });
+
+      bell.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        try { bell.releasePointerCapture(e.pointerId); } catch {}
+        if (moved) {
+          const rect = bell.getBoundingClientRect();
+          localStorage.setItem(POS_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
+        } else {
+          openNotifModal();
+        }
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       scheduleMidnightDateRefresh();
+      initDraggableBell();
       bootAuthenticatedSession();
     });
   </script>
