@@ -24,13 +24,13 @@
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body { background-color: #F8FAFC; color: #0F172A; font-family: 'Inter', system-ui, sans-serif; }
+    body { background-color: #F4F5F9; color: #0F172A; font-family: 'Inter', system-ui, sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .chk-btn { transition: transform 0.14s ease, background-color 0.14s ease; }
     .chk-btn:active { transform: scale(0.9); }
-    .bottom-nav { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-    .modal-backdrop { background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); }
+    .bottom-nav { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(4px); }
   </style>
 </head>
 <body class="min-h-screen pb-28">
@@ -38,13 +38,13 @@
   <div id="auth-screen" class="flex min-h-screen items-center justify-center px-4 py-8">
     <div class="w-full max-w-sm rounded-3xl border border-slate-200/80 bg-white p-6 shadow-card">
       <div class="mb-5 flex items-center gap-3">
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md shadow-blue-500/25">
+        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 text-white shadow-md shadow-violet-500/25">
           <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 1v8m0 0v1m9-5a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
         </div>
         <div>
-          <h1 class="text-lg font-extrabold tracking-tight text-slate-900">Controle <span class="text-indigo-600">2027</span></h1>
+          <h1 class="text-lg font-extrabold tracking-tight text-slate-900">Controle <span class="text-violet-600">2027</span></h1>
           <p class="text-xs text-slate-500">Entre com o seu perfil</p>
         </div>
       </div>
@@ -52,13 +52,13 @@
       <form id="form-login" class="space-y-3">
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-600">E-mail</label>
-          <input id="login-email" type="email" required placeholder="nome@exemplo.com" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
+          <input id="login-email" type="email" required placeholder="nome@exemplo.com" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-violet-500 focus:bg-white" />
         </div>
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-600">Senha</label>
-          <input id="login-password" type="password" required placeholder="••••••••" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
+          <input id="login-password" type="password" required placeholder="••••••••" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-violet-500 focus:bg-white" />
         </div>
-        <button type="submit" class="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-md shadow-indigo-600/25 hover:bg-indigo-700">
+        <button type="submit" class="w-full rounded-xl bg-violet-600 py-3 text-sm font-bold text-white shadow-md shadow-violet-600/25 hover:bg-violet-700">
           Entrar
         </button>
         <p id="login-error" class="min-h-[18px] text-center text-xs font-semibold text-rose-600"></p>
@@ -68,10 +68,10 @@
 
   <!-- App -->
   <div id="app-shell" class="hidden">
-    <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
       <div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
         <div class="flex items-center gap-2.5">
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md shadow-blue-500/20">
+          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md shadow-blue-500/25">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 1v8m0 0v1m9-5a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
@@ -81,22 +81,16 @@
               <h1 class="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">
                 Controle <span class="text-indigo-600">2027</span>
               </h1>
-              <span id="user-name" class="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700"></span>
+              <span id="user-name" class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700"></span>
             </div>
             <p id="sync-status" class="text-[11px] font-medium text-slate-500">Sincronizado em tempo real</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="btn-sync-now" type="button" class="rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-2 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 active:scale-95" title="Forçar sincronização agora">
-            Sync
-          </button>
-          <button id="btn-sort-toggle" type="button" class="hidden items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 active:scale-95 sm:flex">
-            <span id="sort-label">Por categoria</span>
-          </button>
-          <button id="btn-reset" type="button" class="admin-only flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 active:scale-95">
+          <button id="btn-reset" type="button" class="admin-only flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm hover:bg-slate-50 active:scale-95">
             <span>Restaurar</span>
           </button>
-          <button id="btn-logout" type="button" class="rounded-xl bg-slate-800 px-3 py-2 text-[11px] font-bold text-white hover:bg-slate-900 active:scale-95">
+          <button id="btn-logout" type="button" class="rounded-full bg-slate-900 px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm hover:bg-slate-800 active:scale-95">
             Sair
           </button>
         </div>
@@ -104,22 +98,51 @@
     </header>
 
     <div id="due-alert-banner" class="mx-auto mt-3 hidden max-w-3xl px-4"></div>
-    <main id="app-main" class="mx-auto max-w-3xl px-4 pt-4"></main>
+    <main id="app-main" class="mx-auto max-w-3xl px-4 pt-3"></main>
 
-    <button id="fab-novo" type="button" class="admin-only fixed bottom-20 right-4 z-30 flex items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/35 transition hover:bg-indigo-700 active:scale-95 sm:right-8">
+    <!-- FAB + Novo -->
+    <button id="fab-novo" type="button" class="admin-only fixed bottom-20 right-4 z-30 flex items-center gap-1.5 rounded-full bg-violet-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-violet-600/35 transition hover:bg-violet-700 active:scale-95 sm:right-8">
       <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
       </svg>
       <span>Novo</span>
     </button>
 
-    <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200/90">
+    <!-- Bottom Nav com Ícones -->
+    <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(15,23,42,0.04)]">
       <div id="nav-grid" class="mx-auto grid max-w-3xl grid-cols-4 gap-1 px-2 py-2">
-        <button data-tab="resumo" class="nav-btn admin-only flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition"><span>Resumo</span></button>
-        <button data-tab="meses" class="nav-btn admin-only flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition"><span>Meses</span></button>
-        <button data-tab="pessoas" class="nav-btn flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition"><span>Contas</span></button>
-        <button data-tab="pessoa_grafico" class="nav-btn user-only flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition"><span>Gráfico</span></button>
-        <button data-tab="ajustes" class="nav-btn admin-only flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition"><span>Ajustes</span></button>
+        <button data-tab="resumo" class="nav-btn admin-only flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-semibold transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          <span>Resumo</span>
+        </button>
+        <button data-tab="meses" class="nav-btn admin-only flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-semibold transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <span>Meses</span>
+        </button>
+        <button data-tab="pessoas" class="nav-btn flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-semibold transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+          <span>Contas</span>
+        </button>
+        <button data-tab="pessoa_grafico" class="nav-btn user-only flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-semibold transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+          </svg>
+          <span>Gráfico</span>
+        </button>
+        <button data-tab="ajustes" class="nav-btn admin-only flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-semibold transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span>Ajustes</span>
+        </button>
       </div>
     </nav>
   </div>
@@ -137,11 +160,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-600">Seção / Pessoa</label>
-            <select id="item-scope-select" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-indigo-500 focus:bg-white"></select>
+            <select id="item-scope-select" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-violet-500 focus:bg-white"></select>
           </div>
           <div id="wrap-item-tipo">
             <label class="mb-1 block text-xs font-semibold text-slate-600">Tipo</label>
-            <select id="item-tipo" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-indigo-500 focus:bg-white">
+            <select id="item-tipo" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-violet-500 focus:bg-white">
               <option value="despesa">Gasto / Saída</option>
               <option value="receita">Recebimento / Entrada</option>
             </select>
@@ -150,59 +173,59 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-600">Mês / Ano</label>
-            <select id="item-mes" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white"></select>
+            <select id="item-mes" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-violet-500 focus:bg-white"></select>
           </div>
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-600">Data / Vencimento</label>
-            <input id="item-data" type="text" placeholder="Ex: Dia 10" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
+            <input id="item-data" type="text" placeholder="Ex: Dia 30" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-violet-500 focus:bg-white" />
           </div>
         </div>
         <div>
           <div class="mb-1 flex items-center justify-between">
             <label class="text-xs font-semibold text-slate-600">Banco / Categoria</label>
-            <button type="button" id="btn-inline-new-cat" class="text-[11px] font-bold text-indigo-600 hover:underline">+ Nova categoria</button>
+            <button type="button" id="btn-inline-new-cat" class="text-[11px] font-bold text-violet-600 hover:underline">+ Nova categoria</button>
           </div>
-          <select id="item-banco" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white"></select>
+          <select id="item-banco" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-violet-500 focus:bg-white"></select>
           <div id="inline-cat-box" class="mt-2 hidden gap-2">
-            <input id="inline-cat-input" type="text" placeholder="Nome da categoria" class="flex-1 rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-500" />
-            <button type="button" id="inline-cat-save" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">Criar</button>
+            <input id="inline-cat-input" type="text" placeholder="Nome do banco/categoria" class="flex-1 rounded-xl border border-violet-200 bg-violet-50/40 px-3 py-2 text-xs text-slate-900 outline-none focus:border-violet-500" />
+            <button type="button" id="inline-cat-save" class="rounded-xl bg-violet-600 px-3 py-2 text-xs font-bold text-white hover:bg-violet-700">Criar</button>
           </div>
         </div>
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-600">Descrição</label>
-          <input id="item-desc" type="text" required placeholder="Ex: Seguro moto" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
+          <input id="item-desc" type="text" required placeholder="Ex: Empréstimo pessoal" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-violet-500 focus:bg-white" />
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-600">Valor (R$)</label>
-            <input id="item-valor" type="number" step="0.01" required placeholder="0,00" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
+            <input id="item-valor" type="number" step="0.01" required placeholder="0,00" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-violet-500 focus:bg-white" />
           </div>
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-600">Parcela</label>
-            <input id="item-parcela" type="text" placeholder="Ex: 1/10" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
+            <input id="item-parcela" type="text" placeholder="Ex: 1/10" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-violet-500 focus:bg-white" />
           </div>
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-600">Status</label>
-            <select id="item-status" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white">
+            <select id="item-status" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-sm text-slate-900 outline-none focus:border-violet-500 focus:bg-white">
               <option value="pendente">Pendente</option>
-              <option value="pago">Pago/Receb.</option>
+              <option value="pago">Pago</option>
               <option value="atrasado">Atrasado</option>
             </select>
           </div>
         </div>
         <div>
           <label class="mb-1 block text-xs font-semibold text-slate-600">Observação (opcional)</label>
-          <input id="item-obs" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white" />
+          <input id="item-obs" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-violet-500 focus:bg-white" />
         </div>
-        <div id="wrap-apply-forward" class="rounded-xl border border-indigo-100 bg-indigo-50/70 p-2.5">
-          <label class="flex cursor-pointer items-center gap-2 text-xs font-semibold text-indigo-800">
-            <input id="item-apply-forward" type="checkbox" checked class="h-4 w-4 rounded border-indigo-300 text-indigo-600" />
+        <div id="wrap-apply-forward" class="rounded-xl border border-violet-100 bg-violet-50/70 p-2.5">
+          <label class="flex cursor-pointer items-center gap-2 text-xs font-semibold text-violet-800">
+            <input id="item-apply-forward" type="checkbox" checked class="h-4 w-4 rounded border-violet-300 text-violet-600" />
             <span>Aplicar alterações neste mês e nos próximos meses</span>
           </label>
         </div>
         <div class="flex gap-2 pt-2">
           <button type="button" id="cancel-modal-item" class="w-1/3 rounded-xl border border-slate-200 bg-slate-100 py-3 text-sm font-semibold text-slate-700">Cancelar</button>
-          <button type="submit" class="w-2/3 rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-md hover:bg-indigo-700">Salvar</button>
+          <button type="submit" class="w-2/3 rounded-xl bg-violet-600 py-3 text-sm font-bold text-white shadow-md hover:bg-violet-700">Salvar</button>
         </div>
       </form>
     </div>
@@ -276,7 +299,7 @@
               <p class="text-xs font-bold text-slate-700">Comprovante</p>
               <p class="text-[11px] text-slate-500">Comprimido automaticamente</p>
             </div>
-            <label class="cursor-pointer rounded-xl bg-white px-3 py-2 text-xs font-bold text-indigo-600 shadow-sm ring-1 ring-slate-200">
+            <label class="cursor-pointer rounded-xl bg-white px-3 py-2 text-xs font-bold text-violet-600 shadow-sm ring-1 ring-slate-200">
               <span>Anexar</span>
               <input id="emp-file" type="file" accept="image/*" class="hidden" />
             </label>
@@ -294,6 +317,17 @@
           <button type="submit" class="w-2/3 rounded-xl bg-violet-600 py-3 text-sm font-bold text-white shadow-md hover:bg-violet-700">Salvar</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal Gráfico Rápido da Pessoa -->
+  <div id="modal-chart" class="modal-backdrop fixed inset-0 z-50 hidden items-end justify-center sm:items-center">
+    <div class="w-full max-w-lg rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 id="modal-chart-title" class="text-base font-extrabold text-slate-900">Gráfico por mês</h2>
+        <button id="close-modal-chart" type="button" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100">✕</button>
+      </div>
+      <div id="modal-chart-body"></div>
     </div>
   </div>
 
@@ -360,33 +394,31 @@
       }
     }
 
-    const STORAGE_KEY = 'controle_financeiro_2027_v13';
+    const STORAGE_KEY = 'controle_financeiro_2027_v14';
     const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
     const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
     const DEFAULT_CATEGORIES = ['INTER', 'SANTANDER EMPRÉSTIMOS', 'SANTANDER CARTÃO', 'PAN', 'MERCADO PAGO', 'CAIXA', 'PICPAY', 'Empréstimo Moto', 'Din Din', 'Celular', 'Salário / Extra', 'Gabi', 'Milena', 'Outros'];
     const BANK_BADGES = {
-      'INTER': 'bg-orange-100 text-orange-700 border-orange-200',
-      'SANTANDER EMPRÉSTIMOS': 'bg-red-100 text-red-700 border-red-200',
-      'SANTANDER CARTÃO': 'bg-rose-100 text-rose-700 border-rose-200',
-      'PAN': 'bg-blue-100 text-blue-700 border-blue-200',
-      'MERCADO PAGO': 'bg-sky-100 text-sky-700 border-sky-200',
-      'CAIXA': 'bg-indigo-100 text-indigo-800 border-indigo-200',
-      'PICPAY': 'bg-emerald-100 text-emerald-700 border-emerald-200',
-      'Empréstimo Moto': 'bg-blue-100 text-blue-700 border-blue-200',
-      'Din Din': 'bg-amber-100 text-amber-800 border-amber-200',
-      'Celular': 'bg-violet-100 text-violet-700 border-violet-200',
-      'Salário / Extra': 'bg-emerald-100 text-emerald-700 border-emerald-200',
-      'Gabi': 'bg-amber-100 text-amber-800 border-amber-200',
-      'Milena': 'bg-violet-100 text-violet-700 border-violet-200',
-      'Outros': 'bg-slate-100 text-slate-700 border-slate-200'
+      'INTER': 'bg-orange-100 text-orange-700',
+      'SANTANDER EMPRÉSTIMOS': 'bg-rose-100 text-rose-700',
+      'SANTANDER CARTÃO': 'bg-rose-100 text-rose-700',
+      'PAN': 'bg-blue-100 text-blue-700',
+      'MERCADO PAGO': 'bg-sky-100 text-sky-700',
+      'CAIXA': 'bg-indigo-100 text-indigo-800',
+      'PICPAY': 'bg-emerald-100 text-emerald-700',
+      'Empréstimo Moto': 'bg-blue-100 text-blue-700',
+      'Din Din': 'bg-amber-100 text-amber-800',
+      'Celular': 'bg-violet-100 text-violet-700',
+      'Salário / Extra': 'bg-emerald-100 text-emerald-700',
+      'Gabi': 'bg-amber-100 text-amber-800',
+      'Milena': 'bg-violet-100 text-violet-700',
+      'Outros': 'bg-slate-100 text-slate-700'
     };
     const PERSON_STYLES = {
-      violet: { pill: 'bg-violet-600 text-white shadow-violet-600/25', box: 'border-violet-200 bg-violet-50', text: 'text-violet-700', title: 'text-violet-900', btn: 'border-violet-300 text-violet-700 hover:bg-violet-50', chk: 'bg-violet-500 border-violet-500 text-white' },
-      amber: { pill: 'bg-amber-500 text-white shadow-amber-500/25', box: 'border-amber-200 bg-amber-50', text: 'text-amber-700', title: 'text-amber-900', btn: 'border-amber-300 text-amber-700 hover:bg-amber-50', chk: 'bg-amber-500 border-amber-500 text-white' },
-      indigo: { pill: 'bg-indigo-600 text-white shadow-indigo-600/25', box: 'border-indigo-200 bg-indigo-50', text: 'text-indigo-700', title: 'text-indigo-900', btn: 'border-indigo-300 text-indigo-700 hover:bg-indigo-50', chk: 'bg-indigo-500 border-indigo-500 text-white' },
-      emerald: { pill: 'bg-emerald-600 text-white shadow-emerald-600/25', box: 'border-emerald-200 bg-emerald-50', text: 'text-emerald-700', title: 'text-emerald-900', btn: 'border-emerald-300 text-emerald-700 hover:bg-emerald-50', chk: 'bg-emerald-500 border-emerald-500 text-white' },
-      rose: { pill: 'bg-rose-500 text-white shadow-rose-500/25', box: 'border-rose-200 bg-rose-50', text: 'text-rose-700', title: 'text-rose-900', btn: 'border-rose-300 text-rose-700 hover:bg-rose-50', chk: 'bg-rose-500 border-rose-500 text-white' },
-      sky: { pill: 'bg-sky-600 text-white shadow-sky-600/25', box: 'border-sky-200 bg-sky-50', text: 'text-sky-700', title: 'text-sky-900', btn: 'border-sky-300 text-sky-700 hover:bg-sky-50', chk: 'bg-sky-500 border-sky-500 text-white' }
+      violet: { pill: 'bg-violet-600 text-white shadow-md shadow-violet-600/25', hero: 'from-violet-50 via-purple-50/70 to-indigo-50/60 border-violet-100', text: 'text-violet-700', title: 'text-violet-900', chk: 'bg-violet-600 border-violet-600 text-white' },
+      amber: { pill: 'bg-amber-500 text-white shadow-md shadow-amber-500/25', hero: 'from-amber-50 via-orange-50/60 to-yellow-50/50 border-amber-100', text: 'text-amber-700', title: 'text-amber-900', chk: 'bg-amber-500 border-amber-500 text-white' },
+      indigo: { pill: 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25', hero: 'from-indigo-50 via-blue-50/70 to-violet-50/60 border-indigo-100', text: 'text-indigo-700', title: 'text-indigo-900', chk: 'bg-indigo-600 border-indigo-600 text-white' },
+      emerald: { pill: 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25', hero: 'from-emerald-50 via-teal-50/60 to-green-50/50 border-emerald-100', text: 'text-emerald-700', title: 'text-emerald-900', chk: 'bg-emerald-600 border-emerald-600 text-white' }
     };
 
     const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -426,11 +458,7 @@
       });
     }
     function dateBadge(str) {
-      return str ? `<span class="inline-flex items-center gap-0.5 whitespace-nowrap rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">📅 ${str}</span>` : '';
-    }
-    function extractDayOrder(str) {
-      const m = String(str || '').match(/(\d{1,2})/);
-      return m ? parseInt(m[1], 10) : 999;
+      return str ? `<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">📅 ${str}</span>` : '';
     }
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -471,11 +499,10 @@
         selectedMonth: 0,
         activePersonId: 'milena',
         personMonth: 0,
-        sortByDate: false,
         categories: [...DEFAULT_CATEGORIES],
         people: [
-          { id: 'milena', name: 'Milena', color: 'violet', note: 'Contas · 2027+', mode: 'month2027', locked: true },
-          { id: 'gabi', name: 'Gabi', color: 'amber', note: 'Contas · 2027+', mode: 'timeline', locked: true }
+          { id: 'milena', name: 'Milena', color: 'violet', note: 'Contas · 2027+', locked: true },
+          { id: 'gabi', name: 'Gabi', color: 'amber', note: 'Contas · 2027+', locked: true }
         ],
         mesItems: [],
         personItems: [],
@@ -487,8 +514,7 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createInitialState();
-        const parsed = JSON.parse(raw);
-        return { ...createInitialState(), ...parsed };
+        return { ...createInitialState(), ...JSON.parse(raw) };
       } catch {
         return createInitialState();
       }
@@ -599,7 +625,7 @@
         }
         if (data?.id) item.id = data.id;
         saveState();
-        setSyncStatus('Sincronizado');
+        setSyncStatus('Sincronizado em tempo real');
         return true;
       });
       return writeQueue;
@@ -625,7 +651,7 @@
           state.personItems = rows.filter((r) => r.personId === pid);
         }
         saveState();
-        setSyncStatus('Sincronizado');
+        setSyncStatus('Sincronizado em tempo real');
       } finally {
         isRemoteSyncing = false;
       }
@@ -642,7 +668,7 @@
           if (!isAdmin()) loadSharedState().then(() => render());
         })
         .subscribe((status) => {
-          if (status === 'SUBSCRIBED') setSyncStatus('Conectado · sincronização ativa');
+          if (status === 'SUBSCRIBED') setSyncStatus('Sincronizado em tempo real');
         });
     }
 
@@ -655,7 +681,7 @@
       saveState();
       render();
       await persistTransaction(scope, item);
-      showToast('✓ Status sincronizado');
+      showToast('✓ Status atualizado');
     }
 
     async function toggleStatus(scope, id) {
@@ -675,7 +701,7 @@
       if (item && isUuid(item.id)) {
         const { error } = await sb.from('transactions').delete().eq('id', item.id);
         if (error) {
-          showToast('Erro ao excluir no Supabase: ' + error.message);
+          showToast('Erro ao excluir: ' + error.message);
           return;
         }
       }
@@ -686,7 +712,6 @@
       showToast('Item excluído');
     }
 
-    // === BACKUP: EXPORTAR / IMPORTAR JSON ===
     function exportBackupJson() {
       const payload = {
         app: 'Controle Financeiro 2027',
@@ -703,14 +728,13 @@
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const stamp = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `backup-controle-2027-${stamp}.json`;
+      a.download = `backup-controle-2027-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('✓ Backup baixado com sucesso');
+      showToast('✓ Backup baixado');
     }
 
     async function importBackupJson(file) {
@@ -720,7 +744,7 @@
         const parsed = JSON.parse(text);
         const src = parsed.state || parsed;
         if (!Array.isArray(src.mesItems) && !Array.isArray(src.personItems)) {
-          showToast('⚠️ Arquivo de backup inválido');
+          showToast('⚠️ Backup inválido');
           return;
         }
         if (Array.isArray(src.categories) && src.categories.length) state.categories = src.categories;
@@ -731,7 +755,7 @@
         saveState();
         await saveSharedState();
         render();
-        showToast('✓ Backup restaurado localmente');
+        showToast('✓ Backup restaurado');
       } catch (err) {
         showToast('Erro ao ler backup: ' + err.message);
       }
@@ -778,42 +802,82 @@
 
     function statusBadgeHtml(st) {
       const s = normalizeStatus(st);
-      if (s === 'pago') return `<span class="inline-flex items-center rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">✓ Pago</span>`;
-      if (s === 'atrasado') return `<span class="inline-flex items-center rounded-md bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">! Atrasado</span>`;
-      return `<span class="inline-flex items-center rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">• Pendente</span>`;
+      if (s === 'pago') return `<span class="inline-flex items-center rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">✓ Pago</span>`;
+      if (s === 'atrasado') return `<span class="inline-flex items-center rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">! Atrasado</span>`;
+      return `<span class="inline-flex items-center rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">• Pendente</span>`;
     }
 
-    function renderItemRow(scope, it, chkClass, valColor) {
-      const st = normalizeStatus(it.status);
-      const done = st === 'pago';
-      const late = st === 'atrasado';
+    function renderGroupedByBank(scope, items, chkClass) {
+      if (!items.length) {
+        return `<div class="rounded-2xl border border-slate-200 bg-white p-6 text-center text-xs font-medium text-slate-400 shadow-soft">Nenhum lançamento neste mês.</div>`;
+      }
+      const groups = {};
+      for (const it of items) {
+        const bank = String(it.banco || 'Outros').trim() || 'Outros';
+        if (!groups[bank]) groups[bank] = [];
+        groups[bank].push(it);
+      }
       const admin = isAdmin();
-      const chkStyle = done ? chkClass : (late ? 'bg-rose-500 border-rose-500 text-white' : 'border-slate-300 bg-white text-slate-400');
-      return `
-        <div class="border-t border-slate-100 px-3 py-2.5 ${done ? 'bg-slate-50/70 opacity-80' : (late ? 'bg-rose-50/40' : 'bg-white')}">
-          <div class="flex items-start justify-between gap-2.5">
-            <div class="flex min-w-0 flex-1 items-start gap-2.5">
-              ${admin ? `<button type="button" onclick="toggleStatus('${scope}', '${it.id}')" class="chk-btn mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 ${chkStyle}">${done ? '✓' : (late ? '!' : '•')}</button>` : `<span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border bg-slate-50 text-xs">${done ? '✓' : (late ? '!' : '•')}</span>`}
-              <div class="min-w-0 flex-1">
-                <p class="text-sm font-semibold text-slate-800 ${done ? 'line-through' : ''}">${it.desc}${it.parcela ? ` <span class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">${it.parcela}</span>` : ''}</p>
-                <div class="mt-1 flex flex-wrap items-center gap-1.5">${statusBadgeHtml(st)}${dateBadge(it.data)}${it.obs ? `<span class="text-[11px] text-slate-500">${it.obs}</span>` : ''}</div>
+      return Object.entries(groups).map(([bank, list]) => {
+        const subtotal = list.reduce((a, b) => a + Number(b.valor || 0), 0);
+        const badgeCls = BANK_BADGES[bank] || 'bg-slate-100 text-slate-700';
+        const rowsHtml = list.map((it) => {
+          const st = normalizeStatus(it.status);
+          const done = st === 'pago';
+          const late = st === 'atrasado';
+          const chkStyle = done ? chkClass : (late ? 'bg-rose-500 border-rose-500 text-white' : 'border-slate-300 bg-white text-slate-400');
+          return `
+            <div class="border-t border-slate-100 px-3.5 py-3 ${done ? 'bg-slate-50/70' : (late ? 'bg-rose-50/40' : 'bg-white')}">
+              <div class="flex items-start gap-2.5">
+                ${admin
+                  ? `<button type="button" onclick="toggleStatus('${scope}', '${it.id}')" class="chk-btn mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 ${chkStyle}">${done ? '✓' : (late ? '!' : '•')}</button>`
+                  : `<span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-xs">${done ? '✓' : (late ? '!' : '•')}</span>`
+                }
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <p class="text-sm font-bold leading-snug text-slate-900 ${done ? 'line-through opacity-60' : ''}">
+                      ${it.desc}
+                      ${it.parcela ? `<span class="ml-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">${it.parcela}</span>` : ''}
+                    </p>
+                    <span class="shrink-0 text-sm font-extrabold ${done ? 'text-emerald-600' : (it.valor < 0 ? 'text-emerald-600' : 'text-violet-700')}">${brl(it.valor)}</span>
+                  </div>
+                  <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${statusBadgeHtml(st)}
+                      ${dateBadge(it.data)}
+                      ${it.obs ? `<span class="text-[11px] text-slate-500">${it.obs}</span>` : ''}
+                    </div>
+                    ${admin ? `
+                      <div class="flex items-center gap-1">
+                        <select onchange="setItemStatus('${scope}', '${it.id}', this.value)" class="rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-1 text-[10px] font-bold text-slate-700">
+                          <option value="pendente" ${st === 'pendente' ? 'selected' : ''}>Pendente</option>
+                          <option value="pago" ${st === 'pago' ? 'selected' : ''}>Pago</option>
+                          <option value="atrasado" ${st === 'atrasado' ? 'selected' : ''}>Atrasado</option>
+                        </select>
+                        <button type="button" onclick="openItemModal({ scope: '${scope}', id: '${it.id}' })" title="Editar" class="rounded-lg p-1.5 text-slate-400 hover:bg-violet-50 hover:text-violet-600">
+                          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 14.536a2 2 0 01-.878.513L9 16l.951-2.658A2 2 0 0110.464 12.464z"/></svg>
+                        </button>
+                        <button type="button" onclick="deleteItem('${scope}', '${it.id}')" title="Excluir" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
               </div>
             </div>
-            <span class="shrink-0 text-sm font-extrabold ${it.valor < 0 ? 'text-emerald-600' : valColor}">${brl(it.valor)}</span>
-          </div>
-          ${admin ? `
-            <div class="mt-2 flex items-center justify-end gap-1.5 border-t border-slate-100/80 pt-2">
-              <select onchange="setItemStatus('${scope}', '${it.id}', this.value)" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-bold text-slate-700">
-                <option value="pendente" ${st === 'pendente' ? 'selected' : ''}>Pendente</option>
-                <option value="pago" ${st === 'pago' ? 'selected' : ''}>Pago</option>
-                <option value="atrasado" ${st === 'atrasado' ? 'selected' : ''}>Atrasado</option>
-              </select>
-              <button type="button" onclick="openItemModal({ scope: '${scope}', id: '${it.id}' })" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Editar</button>
-              <button type="button" onclick="deleteItem('${scope}', '${it.id}')" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-600">Excluir</button>
+          `;
+        }).join('');
+        return `
+          <div class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-soft">
+            <div class="flex items-center justify-between px-4 py-3">
+              <span class="rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide ${badgeCls}">${bank}</span>
+              <span class="text-sm font-extrabold text-violet-700">${brl(subtotal)}</span>
             </div>
-          ` : ''}
-        </div>
-      `;
+            ${rowsHtml}
+          </div>
+        `;
+      }).join('');
     }
 
     function renderResumo() {
@@ -827,32 +891,32 @@
       return `
         <section class="space-y-4">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div class="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
-              <p class="text-xs font-bold text-emerald-700">Receitas</p>
-              <p class="mt-1 text-xl font-extrabold text-emerald-800">${brl(totalRec)}</p>
-              <p class="mt-1 text-[11px] font-semibold text-emerald-700/80">Recebido: ${brl(totalRecPago)} · Falta: ${brl(totalRec - totalRecPago)}</p>
+            <div class="rounded-3xl border border-emerald-200/70 bg-emerald-50 p-4 shadow-soft">
+              <p class="text-[11px] font-bold uppercase tracking-wide text-emerald-700">Receitas</p>
+              <p class="mt-1 text-2xl font-extrabold text-emerald-800">${brl(totalRec)}</p>
+              <p class="mt-1 text-[11px] font-semibold text-emerald-700/90">Recebido: ${brl(totalRecPago)} · Falta: ${brl(totalRec - totalRecPago)}</p>
             </div>
-            <div class="rounded-2xl border border-rose-100 bg-rose-50 p-4">
-              <p class="text-xs font-bold text-rose-700">Despesas</p>
-              <p class="mt-1 text-xl font-extrabold text-rose-700">${brl(totalDesp)}</p>
-              <p class="mt-1 text-[11px] font-semibold text-rose-700/80">Pago: ${brl(totalDespPago)} · Falta: ${brl(totalDesp - totalDespPago)}</p>
+            <div class="rounded-3xl border border-rose-200/70 bg-rose-50 p-4 shadow-soft">
+              <p class="text-[11px] font-bold uppercase tracking-wide text-rose-700">Despesas</p>
+              <p class="mt-1 text-2xl font-extrabold text-rose-700">${brl(totalDesp)}</p>
+              <p class="mt-1 text-[11px] font-semibold text-rose-700/90">Pago: ${brl(totalDespPago)} · Falta: ${brl(totalDesp - totalDespPago)}</p>
             </div>
-            <div class="rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
-              <p class="text-xs font-bold text-indigo-700">Saldo Previsto</p>
-              <p class="mt-1 text-xl font-extrabold text-indigo-800">${brl(totalRec - totalDesp)}</p>
-              <p class="mt-1 text-[11px] font-semibold text-indigo-700/80">Acumulado: ${brl(acum)}</p>
+            <div class="rounded-3xl border border-violet-200/70 bg-gradient-to-br from-violet-50 to-indigo-50 p-4 shadow-soft">
+              <p class="text-[11px] font-bold uppercase tracking-wide text-violet-700">Saldo Previsto</p>
+              <p class="mt-1 text-2xl font-extrabold text-violet-900">${brl(totalRec - totalDesp)}</p>
+              <p class="mt-1 text-[11px] font-semibold text-violet-700/90">Acumulado: ${brl(acum)}</p>
             </div>
           </div>
-          <div class="space-y-2">
+          <div class="space-y-2.5">
             ${monthly.map((x) => `
-              <button type="button" onclick="goMonth(${x.m})" class="flex w-full items-center justify-between rounded-2xl border border-slate-100 bg-white px-4 py-3 text-left shadow-soft hover:border-indigo-200">
+              <button type="button" onclick="goMonth(${x.m})" class="flex w-full items-center justify-between rounded-2xl border border-slate-200/70 bg-white px-4 py-3.5 text-left shadow-soft transition hover:border-violet-300">
                 <div>
-                  <p class="text-sm font-bold text-slate-900">${monthYearLabel(x.m)}</p>
-                  <p class="text-[11px] text-slate-500">Rec: ${brl(x.rec)} · Contas: ${brl(x.desp)} · Pago: ${brl(x.despPago)}</p>
+                  <p class="text-sm font-extrabold text-slate-900">${monthYearLabel(x.m)}</p>
+                  <p class="mt-0.5 text-[11px] font-medium text-slate-500">Rec: ${brl(x.rec)} · Contas: ${brl(x.desp)} · Pago: ${brl(x.despPago)}</p>
                 </div>
                 <div class="text-right">
-                  <p class="text-sm font-extrabold ${x.saldo >= 0 ? 'text-indigo-600' : 'text-rose-600'}">${brl(x.saldo)}</p>
-                  <p class="text-[10px] font-semibold text-slate-400">Acum: ${brl(x.acum)}</p>
+                  <p class="text-sm font-extrabold ${x.saldo >= 0 ? 'text-violet-700' : 'text-rose-600'}">${brl(x.saldo)}</p>
+                  <p class="text-[10px] font-bold text-slate-400">Acum: ${brl(x.acum)}</p>
                 </div>
               </button>
             `).join('')}
@@ -864,31 +928,40 @@
     function renderMeses() {
       const m = state.selectedMonth;
       const tot = getMonthTotals(m);
-      let recs = state.mesItems.filter((x) => x.mes === m && x.tipo === 'receita');
-      let desps = state.mesItems.filter((x) => x.mes === m && x.tipo === 'despesa');
-      if (state.sortByDate) {
-        recs = [...recs].sort((a, b) => extractDayOrder(a.data) - extractDayOrder(b.data));
-        desps = [...desps].sort((a, b) => extractDayOrder(a.data) - extractDayOrder(b.data));
-      }
-      const pills = getMesesAvailableMonths().map((i) => `<button type="button" onclick="selectMonth(${i})" class="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold ${i === m ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${monthYearShort(i)}</button>`).join('');
+      const recs = state.mesItems.filter((x) => x.mes === m && x.tipo === 'receita');
+      const desps = state.mesItems.filter((x) => x.mes === m && x.tipo === 'despesa');
+      const pills = getMesesAvailableMonths().map((i) => `
+        <button type="button" onclick="selectMonth(${i})" class="shrink-0 rounded-full px-4 py-1.5 text-xs font-bold transition ${i === m ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'}">
+          ${monthYearShort(i)}
+        </button>
+      `).join('');
       return `
         <section class="space-y-4">
           <div class="no-scrollbar flex gap-2 overflow-x-auto pb-1">${pills}</div>
-          <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
-            <h2 class="text-base font-extrabold text-slate-900">${monthYearLabel(m)}</h2>
-            <div class="mt-2 grid grid-cols-3 gap-2">
-              <div class="rounded-xl bg-emerald-50 p-2.5"><p class="text-[10px] font-bold text-emerald-700">Receitas</p><p class="text-xs font-extrabold text-emerald-800">${brl(tot.rec)}</p><p class="text-[10px] text-emerald-700/80">Rec: ${brl(tot.recPago)}</p></div>
-              <div class="rounded-xl bg-rose-50 p-2.5"><p class="text-[10px] font-bold text-rose-700">Despesas</p><p class="text-xs font-extrabold text-rose-800">${brl(tot.desp)}</p><p class="text-[10px] text-rose-700/80">Pago: ${brl(tot.despPago)}</p></div>
-              <div class="rounded-xl bg-indigo-50 p-2.5"><p class="text-[10px] font-bold text-indigo-700">Saldo</p><p class="text-xs font-extrabold text-indigo-800">${brl(tot.saldo)}</p><p class="text-[10px] text-indigo-700/80">Falta: ${brl(tot.despRest)}</p></div>
+          <div class="rounded-3xl border border-violet-100 bg-gradient-to-br from-violet-50 via-purple-50/70 to-indigo-50/60 p-4 shadow-card">
+            <p class="text-[11px] font-extrabold uppercase tracking-wide text-violet-700">MEU CONTROLE · ${monthYearLabel(m).toUpperCase()}</p>
+            <p class="mt-1 text-3xl font-extrabold tracking-tight text-violet-900">${brl(tot.saldo)}</p>
+            <div class="mt-3 grid grid-cols-3 gap-2">
+              <div class="rounded-2xl border border-slate-200/70 bg-white p-2.5">
+                <p class="text-[10px] font-bold uppercase text-slate-500">Receitas</p>
+                <p class="mt-0.5 text-xs font-extrabold text-emerald-700">${brl(tot.rec)}</p>
+                <p class="text-[10px] font-semibold text-slate-400">Rec: ${brl(tot.recPago)}</p>
+              </div>
+              <div class="rounded-2xl border border-rose-200/70 bg-rose-50 p-2.5">
+                <p class="text-[10px] font-bold uppercase text-rose-700">Despesas</p>
+                <p class="mt-0.5 text-xs font-extrabold text-rose-700">${brl(tot.desp)}</p>
+                <p class="text-[10px] font-semibold text-rose-600/80">Pago: ${brl(tot.despPago)}</p>
+              </div>
+              <div class="rounded-2xl border border-emerald-200/70 bg-emerald-50 p-2.5">
+                <p class="text-[10px] font-bold uppercase text-emerald-700">Falta Pagar</p>
+                <p class="mt-0.5 text-xs font-extrabold text-emerald-800">${brl(tot.despRest)}</p>
+              </div>
             </div>
           </div>
-          <div class="overflow-hidden rounded-2xl border border-emerald-200 bg-white">
-            <div class="flex items-center justify-between bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-800"><span>Recebimentos</span><span>${brl(tot.rec)}</span></div>
-            ${recs.length ? recs.map((it) => renderItemRow('mes', it, 'bg-emerald-500 border-emerald-500 text-white', 'text-emerald-600')).join('') : '<p class="p-4 text-center text-xs text-slate-400">Sem recebimentos.</p>'}
-          </div>
-          <div class="overflow-hidden rounded-2xl border border-rose-200 bg-white">
-            <div class="flex items-center justify-between bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-800"><span>Despesas</span><span>${brl(tot.desp)}</span></div>
-            ${desps.length ? desps.map((it) => renderItemRow('mes', it, 'bg-rose-500 border-rose-500 text-white', 'text-rose-600')).join('') : '<p class="p-4 text-center text-xs text-slate-400">Sem despesas.</p>'}
+          <div class="space-y-3">
+            ${recs.length ? `<h3 class="px-1 text-xs font-extrabold uppercase tracking-wide text-emerald-700">Recebimentos</h3>${renderGroupedByBank('mes', recs, 'bg-emerald-600 border-emerald-600 text-white')}` : ''}
+            <h3 class="px-1 text-xs font-extrabold uppercase tracking-wide text-slate-500">Despesas por banco</h3>
+            ${renderGroupedByBank('mes', desps, 'bg-violet-600 border-violet-600 text-white')}
           </div>
         </section>
       `;
@@ -899,64 +972,146 @@
       const visiblePeople = admin ? state.people : state.people.filter((p) => p.id === currentProfile.role);
       const person = visiblePeople.find((p) => p.id === state.activePersonId) || visiblePeople[0] || state.people[0];
       if (!person) return '';
-      const st = PERSON_STYLES[person.color] || PERSON_STYLES.indigo;
+      const st = PERSON_STYLES[person.color] || PERSON_STYLES.violet;
       const availMonths = getPersonAvailableMonths(person.id);
       if (!availMonths.includes(state.personMonth)) state.personMonth = availMonths[0] ?? 0;
       const m = state.personMonth;
-      const items = state.personItems.filter((x) => x.personId === person.id && x.mes === m);
-      const total = items.reduce((a, b) => a + Number(b.valor || 0), 0);
-      const totalPago = items.filter((x) => normalizeStatus(x.status) === 'pago').reduce((a, b) => a + Number(b.valor || 0), 0);
-      const totalRest = total - totalPago;
-      const pills = admin ? visiblePeople.map((p) => `<button type="button" onclick="selectPerson('${p.id}')" class="shrink-0 rounded-full px-4 py-2 text-xs font-bold ${p.id === person.id ? st.pill : 'bg-white text-slate-600 border border-slate-200'}">${p.name}</button>`).join('') : '';
-      const mPills = availMonths.map((idx) => `<button type="button" onclick="selectPersonMonth(${idx})" class="shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold ${idx === m ? st.pill : 'bg-white text-slate-600 border border-slate-200'}">${monthYearShort(idx)}</button>`).join('');
+
+      const allPersonItems = state.personItems.filter((x) => x.personId === person.id);
+      const totalGeral = allPersonItems.reduce((a, b) => a + Number(b.valor || 0), 0);
+      const totalGeralPago = allPersonItems.filter((x) => normalizeStatus(x.status) === 'pago').reduce((a, b) => a + Number(b.valor || 0), 0);
+      const totalGeralFalta = totalGeral - totalGeralPago;
+
+      const items = allPersonItems.filter((x) => x.mes === m);
+      const totalMes = items.reduce((a, b) => a + Number(b.valor || 0), 0);
+      const pagoMes = items.filter((x) => normalizeStatus(x.status) === 'pago').reduce((a, b) => a + Number(b.valor || 0), 0);
+      const restaMes = totalMes - pagoMes;
+
+      const loanList = state.personLoans.filter((x) => x.personId === person.id);
+      const empTotal = loanList.filter((x) => x.tipo !== 'pagamento').reduce((a, b) => a + Number(b.valor || 0), 0)
+        - loanList.filter((x) => x.tipo === 'pagamento').reduce((a, b) => a + Number(b.valor || 0), 0);
+
+      const personPills = admin ? `
+        <div class="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+          ${visiblePeople.map((p) => `<button type="button" onclick="selectPerson('${p.id}')" class="shrink-0 rounded-full px-4 py-1.5 text-xs font-bold transition ${p.id === person.id ? st.pill : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'}">${p.name}</button>`).join('')}
+        </div>
+      ` : '';
+      const mPills = availMonths.map((idx) => `
+        <button type="button" onclick="selectPersonMonth(${idx})" class="shrink-0 rounded-full px-4 py-1.5 text-xs font-bold transition ${idx === m ? st.pill : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'}">
+          ${monthYearShort(idx)}
+        </button>
+      `).join('');
+
       return `
         <section class="space-y-4">
-          ${pills ? `<div class="no-scrollbar flex gap-2 overflow-x-auto pb-1">${pills}</div>` : ''}
-          <div class="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">${mPills}</div>
-          <div class="rounded-2xl border ${st.box} p-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-xs font-bold ${st.text}">${person.name} · ${monthYearLabel(m)}</p>
-                <p class="text-2xl font-extrabold ${st.title}">${brl(total)}</p>
-                <p class="mt-0.5 text-[11px] font-semibold ${st.text}">Pago: ${brl(totalPago)} · Falta: ${brl(totalRest)}</p>
+          ${personPills}
+          <div class="no-scrollbar flex gap-2 overflow-x-auto pb-1">${mPills}</div>
+
+          <!-- Card Principal Hero (igual aos prints antigos) -->
+          <div class="rounded-3xl border bg-gradient-to-br ${st.hero} p-5 shadow-card">
+            <p class="text-[11px] font-extrabold uppercase tracking-wide ${st.text}">${person.name.toUpperCase()} · ${monthYearLabel(m).toUpperCase()}</p>
+            <p class="mt-1 text-3xl font-extrabold tracking-tight ${st.title}">${brl(totalMes)}</p>
+
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openChartModal('${person.id}')" class="inline-flex items-center gap-1.5 rounded-full bg-violet-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-violet-700">
+                <span>📊</span><span>Gráfico</span>
+              </button>
+              <button type="button" onclick="openLoansModal('${person.id}')" class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold ${st.text} shadow-sm hover:bg-slate-50">
+                <span>💸 Empréstimos</span>
+                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-extrabold text-slate-800">${brl(empTotal)}</span>
+              </button>
+            </div>
+
+            <div class="mt-4 grid grid-cols-3 gap-2">
+              <div class="rounded-2xl border border-slate-200/70 bg-white p-3">
+                <p class="text-[10px] font-bold uppercase text-slate-500">Total Mês</p>
+                <p class="mt-0.5 text-xs font-extrabold text-slate-900 sm:text-sm">${brl(totalMes)}</p>
               </div>
-              <button type="button" onclick="openLoansModal('${person.id}')" class="rounded-xl bg-white px-3 py-2 text-xs font-bold ${st.text} shadow-sm">💸 Empréstimos</button>
+              <div class="rounded-2xl border border-emerald-200/80 bg-emerald-50 p-3">
+                <p class="text-[10px] font-bold uppercase text-emerald-700">Pago no Mês</p>
+                <p class="mt-0.5 text-xs font-extrabold text-emerald-700 sm:text-sm">${brl(pagoMes)}</p>
+              </div>
+              <div class="rounded-2xl border border-rose-200/80 bg-rose-50 p-3">
+                <p class="text-[10px] font-bold uppercase text-rose-700">Resta no Mês</p>
+                <p class="mt-0.5 text-xs font-extrabold text-rose-600 sm:text-sm">${brl(restaMes)}</p>
+              </div>
+            </div>
+
+            <div class="mt-3 rounded-2xl border border-slate-200/80 bg-white/95 p-3.5">
+              <p class="text-[10px] font-extrabold uppercase tracking-wide ${st.text}">Dívida Total Geral (Todas as Parcelas)</p>
+              <p class="mt-0.5 text-2xl font-extrabold text-slate-900">${brl(totalGeral)}</p>
+              <div class="mt-2 flex flex-wrap gap-5 text-[11px]">
+                <div>
+                  <p class="font-bold uppercase text-emerald-700">Total Pago</p>
+                  <p class="font-extrabold text-emerald-600">${brl(totalGeralPago)}</p>
+                </div>
+                <div>
+                  <p class="font-bold uppercase text-rose-600">Falta Pagar</p>
+                  <p class="font-extrabold text-rose-600">${brl(totalGeralFalta)}</p>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            ${items.length ? items.map((it) => renderItemRow(`person:${person.id}`, it, st.chk, st.text)).join('') : '<p class="p-4 text-center text-xs text-slate-400">Sem contas neste mês.</p>'}
+
+          <!-- Lista Agrupada por Bancos -->
+          <div class="space-y-3">
+            ${renderGroupedByBank(`person:${person.id}`, items, st.chk)}
           </div>
         </section>
+      `;
+    }
+
+    function buildChartHtml(personId) {
+      const items = state.personItems.filter((x) => x.personId === personId);
+      const months = Array.from(new Set(items.map((x) => Number(x.mes || 0)))).sort((a, b) => a - b);
+      if (!months.length) return `<p class="py-8 text-center text-xs text-slate-400">Sem dados para exibir gráfico.</p>`;
+      const maxVal = Math.max(1, ...months.map((m) => items.filter((x) => x.mes === m).reduce((a, b) => a + Number(b.valor || 0), 0)));
+      return `
+        <div class="no-scrollbar flex items-end gap-3 overflow-x-auto pb-2 pt-4">
+          ${months.map((m) => {
+            const sum = items.filter((x) => x.mes === m).reduce((a, b) => a + Number(b.valor || 0), 0);
+            const h = Math.max(10, Math.round((sum / maxVal) * 100));
+            return `
+              <div class="flex min-w-[48px] flex-col items-center gap-1.5">
+                <span class="text-[10px] font-bold text-slate-600">${Math.round(sum)}</span>
+                <div class="flex h-36 w-full items-end justify-center rounded-lg bg-slate-100/70">
+                  <div style="height:${h}%" class="w-6 rounded-t-lg bg-gradient-to-t from-violet-600 to-indigo-500"></div>
+                </div>
+                <span class="text-[10px] font-bold text-slate-500">${monthYearShort(m)}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
       `;
     }
 
     function renderPessoaGrafico() {
       const pid = isAdmin() ? (state.activePersonId || 'milena') : currentProfile.role;
-      const items = state.personItems.filter((x) => x.personId === pid);
-      const months = Array.from(new Set(items.map((x) => Number(x.mes || 0)))).sort((a, b) => a - b);
-      const maxVal = Math.max(1, ...months.map((m) => items.filter((x) => x.mes === m).reduce((a, b) => a + Number(b.valor || 0), 0)));
       return `
-        <section class="space-y-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
+        <section class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-soft">
           <h2 class="text-base font-extrabold text-slate-900">Gráfico por mês</h2>
-          <div class="no-scrollbar flex items-end gap-2 overflow-x-auto pt-4">
-            ${months.map((m) => {
-              const sum = items.filter((x) => x.mes === m).reduce((a, b) => a + Number(b.valor || 0), 0);
-              const h = Math.max(8, Math.round((sum / maxVal) * 100));
-              return `<div class="flex min-w-[46px] flex-col items-center gap-1"><span class="text-[10px] font-bold text-slate-600">${Math.round(sum)}</span><div class="flex h-32 w-full items-end justify-center"><div style="height:${h}%" class="w-5 rounded-t-lg bg-indigo-500"></div></div><span class="text-[10px] font-bold text-slate-500">${monthYearShort(m)}</span></div>`;
-            }).join('')}
-          </div>
+          ${buildChartHtml(pid)}
         </section>
       `;
+    }
+
+    function openChartModal(personId) {
+      const p = state.people.find((x) => x.id === personId);
+      document.getElementById('modal-chart-title').textContent = `📊 Gráfico — ${p ? p.name : ''}`;
+      document.getElementById('modal-chart-body').innerHTML = buildChartHtml(personId);
+      const modal = document.getElementById('modal-chart');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function renderAjustes() {
       return `
         <section class="space-y-4">
-          <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
+          <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-soft">
             <h2 class="text-sm font-extrabold text-slate-900">Backup e Restauração (JSON)</h2>
             <p class="mt-1 text-xs text-slate-500">Baixe uma cópia de segurança dos seus dados ou restaure um arquivo anterior.</p>
             <div class="mt-3 flex flex-wrap gap-2">
-              <button type="button" onclick="exportBackupJson()" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700">⬇️ Baixar Backup (.json)</button>
+              <button type="button" onclick="exportBackupJson()" class="rounded-xl bg-violet-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-violet-700">⬇️ Baixar Backup (.json)</button>
               <label class="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100">
                 <span>⬆️ Importar Backup (.json)</span>
                 <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJson(this.files[0]); this.value='';" />
@@ -964,13 +1119,13 @@
             </div>
           </div>
 
-          <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-soft">
-            <h2 class="text-sm font-extrabold text-slate-900">Categorias</h2>
-            <div class="mt-2 flex gap-2">
-              <input id="new-cat-input" type="text" placeholder="Nova categoria..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-indigo-500" />
-              <button type="button" onclick="addCategoryFromAjustes()" class="rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-900">Adicionar</button>
+          <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-soft">
+            <h2 class="text-sm font-extrabold text-slate-900">Bancos / Categorias</h2>
+            <div class="mt-2.5 flex gap-2">
+              <input id="new-cat-input" type="text" placeholder="Novo banco ou categoria..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-violet-500" />
+              <button type="button" onclick="addCategoryFromAjustes()" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800">Adicionar</button>
             </div>
-            <div class="mt-3 flex flex-wrap gap-2">${state.categories.map((c) => `<span class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold">${c}</span>`).join('')}</div>
+            <div class="mt-3 flex flex-wrap gap-2">${state.categories.map((c) => `<span class="rounded-full px-3 py-1 text-xs font-bold ${BANK_BADGES[c] || 'bg-slate-100 text-slate-700'}">${c}</span>`).join('')}</div>
           </div>
         </section>
       `;
@@ -998,7 +1153,9 @@
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         const active = btn.dataset.tab === state.activeTab;
-        btn.className = `nav-btn ${btn.classList.contains('admin-only') ? 'admin-only' : ''} ${btn.classList.contains('user-only') ? 'user-only' : ''} flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition ${active ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500'}`;
+        const base = 'nav-btn flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-semibold transition';
+        const role = btn.classList.contains('admin-only') ? 'admin-only' : (btn.classList.contains('user-only') ? 'user-only' : '');
+        btn.className = `${base} ${role} ${active ? 'bg-violet-50 text-violet-700' : 'text-slate-500 hover:text-slate-700'}`;
       });
       applyRoleUI();
       renderDueDateAlerts();
@@ -1086,7 +1243,7 @@
       document.getElementById('emp-saldo').textContent = brl(emp - pag);
       document.getElementById('obs-list').innerHTML = list.length ? list.map((it) => `
         <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-3">
-          <div><p class="text-sm font-bold">${it.desc}</p><p class="text-[11px] text-slate-500">${formatDateBR(it.data)}</p>${it.comprovante ? `<button type="button" onclick="openLightbox('${it.id}')" class="mt-1 text-xs font-bold text-indigo-600">Ver comprovante</button>` : ''}</div>
+          <div><p class="text-sm font-bold">${it.desc}</p><p class="text-[11px] text-slate-500">${formatDateBR(it.data)}</p>${it.comprovante ? `<button type="button" onclick="openLightbox('${it.id}')" class="mt-1 text-xs font-bold text-violet-600">Ver comprovante</button>` : ''}</div>
           <span class="text-sm font-extrabold ${it.tipo === 'pagamento' ? 'text-emerald-600' : 'text-violet-700'}">${it.tipo === 'pagamento' ? '-' : ''}${brl(it.valor)}</span>
         </div>
       `).join('') : '<p class="text-center text-xs text-slate-400">Sem registros.</p>';
@@ -1123,8 +1280,6 @@
       modal.classList.add('flex');
     }
 
-    document.getElementById('btn-sync-now').addEventListener('click', () => syncFromSupabase());
-    document.getElementById('btn-sort-toggle').addEventListener('click', () => { state.sortByDate = !state.sortByDate; saveState(); render(); });
     document.getElementById('fab-novo').addEventListener('click', () => openItemModal({ scope: state.activeTab === 'pessoas' ? `person:${state.activePersonId}` : 'mes' }));
     document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => { state.activeTab = btn.dataset.tab; saveState(); render(); }));
     document.getElementById('close-modal-item').addEventListener('click', closeItemModal);
@@ -1132,7 +1287,28 @@
     document.getElementById('close-modal-obs').addEventListener('click', () => { const m = document.getElementById('modal-obs'); m.classList.add('hidden'); m.classList.remove('flex'); });
     document.getElementById('close-modal-emp').addEventListener('click', closeEmpModal);
     document.getElementById('cancel-modal-emp').addEventListener('click', closeEmpModal);
+    document.getElementById('close-modal-chart').addEventListener('click', () => { const m = document.getElementById('modal-chart'); m.classList.add('hidden'); m.classList.remove('flex'); });
     document.getElementById('close-lightbox').addEventListener('click', () => { const m = document.getElementById('modal-lightbox'); m.classList.add('hidden'); m.classList.remove('flex'); });
+
+    document.getElementById('btn-inline-new-cat').addEventListener('click', () => {
+      const box = document.getElementById('inline-cat-box');
+      box.classList.toggle('hidden');
+      box.classList.toggle('flex');
+    });
+    document.getElementById('inline-cat-save').addEventListener('click', async () => {
+      const inp = document.getElementById('inline-cat-input');
+      const val = (inp.value || '').trim();
+      if (!val) return;
+      if (!state.categories.includes(val)) {
+        state.categories.push(val);
+        saveState();
+        await saveSharedState();
+      }
+      populateCategoryOptions(val);
+      inp.value = '';
+      document.getElementById('inline-cat-box').classList.add('hidden');
+      document.getElementById('inline-cat-box').classList.remove('flex');
+    });
 
     document.getElementById('emp-file').addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
@@ -1160,6 +1336,13 @@
       closeEmpModal();
       openLoansModal(activeLoanPersonId);
       showToast('✓ Empréstimo salvo');
+    });
+
+    document.getElementById('item-scope-select').addEventListener('change', (e) => {
+      const val = e.target.value;
+      document.getElementById('item-scope').value = val;
+      document.getElementById('wrap-item-tipo').classList.toggle('hidden', val !== 'mes');
+      populateMonthOptions(val);
     });
 
     document.getElementById('form-item').addEventListener('submit', async (e) => {
