@@ -87,6 +87,12 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5">
+          <button id="btn-bell" type="button" onclick="openNotifModal()" title="Notificações" class="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50 active:scale-95">
+            <svg class="h-4.5 w-4.5" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+            </svg>
+            <span id="bell-badge" class="hidden absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-extrabold text-white ring-2 ring-white">0</span>
+          </button>
           <button id="btn-reset" type="button" class="admin-only flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm hover:bg-slate-50 active:scale-95">
             <span>Restaurar</span>
           </button>
@@ -100,6 +106,15 @@
     <div id="due-alert-banner" class="mx-auto mt-3 hidden max-w-3xl px-4"></div>
     <div id="live-notif-bar" class="mx-auto mt-2 hidden max-w-3xl px-4"></div>
     <main id="app-main" class="mx-auto max-w-3xl px-4 pt-3"></main>
+
+    <!-- Balão de Chat Flutuante (para todos) -->
+    <button id="fab-chat" type="button" onclick="openChatModal()" title="Abrir Chat" class="fixed bottom-20 left-4 z-30 flex items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/35 transition hover:bg-indigo-700 active:scale-95 sm:left-8">
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+      </svg>
+      <span>Chat</span>
+      <span id="chat-badge" class="hidden rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white">0</span>
+    </button>
 
     <!-- FAB + Novo -->
     <button id="fab-novo" type="button" class="admin-only fixed bottom-20 right-4 z-30 flex items-center gap-1.5 rounded-full bg-violet-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-violet-600/35 transition hover:bg-violet-700 active:scale-95 sm:right-8">
@@ -358,6 +373,28 @@
   </div>
 
   
+
+  <!-- Modal Notificações (Sino) -->
+  <div id="modal-notif" class="modal-backdrop fixed inset-0 z-50 hidden items-end justify-center sm:items-center">
+    <div class="flex max-h-[85vh] w-full max-w-md flex-col rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl">
+      <div class="mb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">🔔 Notificações</h2>
+          <p class="text-xs text-slate-500">Atualizações de contas, dúvidas e alertas</p>
+        </div>
+        <button type="button" onclick="closeNotifModal()" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100">✕</button>
+      </div>
+      <button type="button" id="btn-enable-push" onclick="requestPhoneNotificationPermission()" class="mb-3 w-full rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100">
+        📲 Ativar notificações no celular
+      </button>
+      <div id="notif-list" class="flex-1 space-y-2 overflow-y-auto pr-1"></div>
+      <div class="mt-3 flex gap-2 border-t border-slate-100 pt-3">
+        <button type="button" onclick="markAllNotifsRead()" class="w-1/2 rounded-xl bg-slate-100 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-200">Marcar como lidas</button>
+        <button type="button" onclick="closeNotifModal(); openChatModal();" class="w-1/2 rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white hover:bg-indigo-700">Abrir Chat</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Chat Dúvidas / Erros -->
   <div id="modal-chat" class="modal-backdrop fixed inset-0 z-50 hidden items-end justify-center sm:items-center">
     <div class="flex max-h-[90vh] w-full max-w-lg flex-col rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl">
@@ -528,7 +565,7 @@
         selectedMonth: 0,
         activePersonId: 'milena',
         personMonth: 0,
-        whatsappNumber: '5517999999999',
+        whatsappNumber: '5517991852406',
         notifications: [],
         messages: [],
         categories: [...DEFAULT_CATEGORIES],
@@ -589,8 +626,8 @@
       }
     }
 
-    async function saveSharedState() {
-      if (!isAdmin() || isLoadingSharedState) return;
+    async function saveSharedState(force = false) {
+      if ((!isAdmin() && !force) || isLoadingSharedState) return;
       const payload = {
         id: 1,
         data: {
@@ -599,7 +636,7 @@
           personLoans: state.personLoans || [],
           notifications: (state.notifications || []).slice(-60),
           messages: (state.messages || []).slice(-120),
-          whatsappNumber: state.whatsappNumber || '5517999999999'
+          whatsappNumber: state.whatsappNumber || '5517991852406'
         },
         updated_at: new Date().toISOString()
       };
@@ -715,7 +752,22 @@
           if (!isRemoteSyncing) syncFromSupabase();
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'app_shared_state' }, () => {
-          if (!isAdmin()) loadSharedState().then(() => render());
+          const prevNotifId = (state.notifications || [])[0]?.id;
+          const prevMsgCount = (state.messages || []).length;
+          loadSharedState().then(() => {
+            const newTop = (state.notifications || [])[0];
+            if (newTop && newTop.id !== prevNotifId && newTop.actor !== (currentProfile?.nome || currentProfile?.role)) {
+              triggerBrowserNotification(newTop.title, newTop.body);
+              showToast('🔔 ' + newTop.title);
+            }
+            if ((state.messages || []).length > prevMsgCount) {
+              const chatModal = document.getElementById('modal-chat');
+              if (chatModal && !chatModal.classList.contains('hidden')) renderChatMessages();
+            }
+            updateBadges();
+            renderNotificationsList();
+            renderNotificationsBanner();
+          });
         })
         .subscribe((status) => {
           if (status === 'SUBSCRIBED') setSyncStatus('Sincronizado em tempo real');
@@ -1254,7 +1306,7 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
             <div class="mb-4 border-b border-slate-100 pb-4">
               <h2 class="text-sm font-extrabold text-slate-900">WhatsApp para Dúvidas / Erros</h2>
               <div class="mt-2 flex gap-2">
-                <input id="wa-phone-input" type="tel" value="${state.whatsappNumber || '5517999999999'}" placeholder="5517999999999" class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-violet-500" />
+                <input id="wa-phone-input" type="tel" value="${state.whatsappNumber || '5517991852406'}" placeholder="5517991852406" class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-violet-500" />
                 <button type="button" onclick="state.whatsappNumber = document.getElementById('wa-phone-input').value.trim(); saveState(); saveSharedState(); showToast('✓ WhatsApp salvo');" class="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700">Salvar</button>
               </div>
             </div>
@@ -1317,6 +1369,8 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
         document.getElementById('chat-item-label').classList.add('hidden');
       }
       renderChatMessages();
+      localStorage.setItem('read_msg_count_2027', String((state.messages || []).length));
+      updateBadges();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
@@ -1337,7 +1391,90 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
       `).join('') : '<p class="py-6 text-center text-xs text-slate-400">Nenhuma mensagem ainda.</p>';
     }
 
-    function contactAccount(scope, id, kind) {
+    function getReadNotifCount() { return Number(localStorage.getItem('read_notif_count_2027') || 0); }
+    function getReadMsgCount() { return Number(localStorage.getItem('read_msg_count_2027') || 0); }
+
+    function updateBadges() {
+      const totalNotif = (state.notifications || []).length;
+      const unreadNotif = Math.max(0, totalNotif - getReadNotifCount());
+      const bellBadge = document.getElementById('bell-badge');
+      if (bellBadge) {
+        bellBadge.textContent = unreadNotif > 99 ? '99+' : String(unreadNotif);
+        bellBadge.classList.toggle('hidden', unreadNotif === 0);
+      }
+      const totalMsg = (state.messages || []).length;
+      const unreadMsg = Math.max(0, totalMsg - getReadMsgCount());
+      const chatBadge = document.getElementById('chat-badge');
+      if (chatBadge) {
+        chatBadge.textContent = unreadMsg > 99 ? '99+' : String(unreadMsg);
+        chatBadge.classList.toggle('hidden', unreadMsg === 0);
+      }
+    }
+
+    function triggerBrowserNotification(title, body) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body, icon: 'https://cdn-icons-png.flaticon.com/512/2454/2454269.png' });
+        } catch {}
+      }
+    }
+
+    function requestPhoneNotificationPermission() {
+      if (!('Notification' in window)) {
+        showToast('Este navegador não suporta notificações push.');
+        return;
+      }
+      Notification.requestPermission().then((perm) => {
+        if (perm === 'granted') {
+          showToast('✓ Notificações ativadas no celular!');
+          const btn = document.getElementById('btn-enable-push');
+          if (btn) btn.classList.add('hidden');
+          triggerBrowserNotification('Controle 2027', 'Notificações ativadas com sucesso!');
+        } else {
+          showToast('Permissão de notificação negada.');
+        }
+      });
+    }
+
+    function openNotifModal() {
+      renderNotificationsList();
+      const btn = document.getElementById('btn-enable-push');
+      if (btn && 'Notification' in window && Notification.permission === 'granted') {
+        btn.classList.add('hidden');
+      }
+      const m = document.getElementById('modal-notif');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeNotifModal() {
+      const m = document.getElementById('modal-notif');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function markAllNotifsRead() {
+      localStorage.setItem('read_notif_count_2027', String((state.notifications || []).length));
+      updateBadges();
+      showToast('✓ Notificações marcadas como lidas');
+    }
+
+    function renderNotificationsList() {
+      const box = document.getElementById('notif-list');
+      if (!box) return;
+      const list = state.notifications || [];
+      box.innerHTML = list.length ? list.map((n) => `
+        <div class="rounded-2xl border border-slate-200/80 bg-slate-50 p-3 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-slate-900">${n.title}</span>
+            <span class="text-[10px] font-medium text-slate-400">${n.actor || ''}</span>
+          </div>
+          <p class="mt-1 text-slate-700">${n.body}</p>
+        </div>
+      `).join('') : '<p class="py-8 text-center text-xs text-slate-400">Nenhuma notificação ainda.</p>';
+    }
+
+    async function contactAccount(scope, id, kind) {
       const list = scope === 'mes' ? state.mesItems : state.personItems;
       const it = list.find((x) => String(x.id) === String(id));
       if (!it) return;
@@ -1353,13 +1490,10 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
         createdAt: new Date().toISOString()
       }];
       pushNotification(kind === 'erro' ? '⚠️ Relato de erro' : '❓ Dúvida sobre conta', `${sender}: ${msgText}`, kind);
-      saveSharedState();
-      const phone = String(state.whatsappNumber || '5517999999999').replace(/\D/g, '');
-      const waText = encodeURIComponent(`Olá! ${sender} marcou *${labelTipo}* na conta:
-• Descrição: ${it.desc}
-• Categoria: ${it.banco || 'Outros'}
-• Valor: ${brl(it.valor)}
-• Vencimento: ${it.data || 'N/A'}`);
+      await saveSharedState(true);
+      updateBadges();
+      const phone = String(state.whatsappNumber || '5517991852406').replace(/\D/g, '');
+      const waText = encodeURIComponent(`Olá! ${sender} marcou *${labelTipo}* na conta:\n• Descrição: ${it.desc}\n• Categoria: ${it.banco || 'Outros'}\n• Valor: ${brl(it.valor)}\n• Vencimento: ${it.data || 'N/A'}`);
       window.open(`https://wa.me/${phone}?text=${waText}`, '_blank', 'noopener');
     }
 
@@ -1400,6 +1534,7 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
       });
       applyRoleUI();
       renderDueDateAlerts();
+      updateBadges();
     }
 
     function goMonth(m) { state.selectedMonth = m; state.activeTab = 'meses'; saveState(); render(); }
@@ -1725,7 +1860,9 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
         createdAt: new Date().toISOString()
       }];
       pushNotification(kind === 'erro' ? '⚠️ Erro reportado' : '❓ Nova dúvida', `${sender}: ${text}`, kind);
-      await saveSharedState();
+      await saveSharedState(true);
+      localStorage.setItem('read_msg_count_2027', String((state.messages || []).length));
+      updateBadges();
       document.getElementById('chat-input').value = '';
       renderChatMessages();
       showToast('✓ Enviado no chat e notificado');
