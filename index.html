@@ -943,9 +943,9 @@
 
     function statusBadgeHtml(st) {
       const s = normalizeStatus(st);
-      if (s === 'pago') return `<span class="inline-flex items-center rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">✓ Pago</span>`;
-      if (s === 'atrasado') return `<span class="inline-flex items-center rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">! Atrasado</span>`;
-      return `<span class="inline-flex items-center rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">• Pendente</span>`;
+      if (s === 'pago') return `<span class="inline-flex items-center rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-sm">✓ Pago</span>`;
+      if (s === 'atrasado') return `<span class="inline-flex items-center rounded-md bg-rose-600 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-sm">! Atrasado</span>`;
+      return `<span class="inline-flex items-center rounded-md bg-amber-500 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-sm">• Pendente</span>`;
     }
 
     function renderGroupedByBank(scope, items, chkClass) {
@@ -966,13 +966,18 @@
           const st = normalizeStatus(it.status);
           const done = st === 'pago';
           const late = st === 'atrasado';
-          const chkStyle = done ? chkClass : (late ? 'bg-rose-500 border-rose-500 text-white' : 'border-slate-300 bg-white text-slate-400');
+          const rowCls = done
+            ? 'bg-emerald-50/90 border-l-4 border-l-emerald-500'
+            : (late ? 'bg-rose-50/95 border-l-4 border-l-rose-600' : 'bg-amber-50/70 border-l-4 border-l-amber-500');
+          const iconCls = done
+            ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
+            : (late ? 'bg-rose-600 border-rose-600 text-white shadow-sm' : 'bg-amber-500 border-amber-500 text-white shadow-sm');
           return `
-            <div class="border-t border-slate-100 px-3.5 py-3 ${done ? 'bg-slate-50/70' : (late ? 'bg-rose-50 border-l-4 border-l-rose-500' : 'bg-white')}">
+            <div class="border-t border-slate-100 px-3.5 py-3 ${rowCls}">
               <div class="flex items-start gap-2.5">
                 ${admin
-                  ? `<button type="button" onclick="toggleStatus('${scope}', '${it.id}')" class="chk-btn mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 font-extrabold ${chkStyle}">${done ? '✓' : (late ? '!' : '•')}</button>`
-                  : `<span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 font-extrabold ${late ? 'bg-rose-500 border-rose-500 text-white shadow-sm' : (done ? chkClass : 'border-slate-300 bg-white text-slate-400')}">${done ? '✓' : (late ? '!' : '•')}</span>`
+                  ? `<button type="button" onclick="toggleStatus('${scope}', '${it.id}')" class="chk-btn mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 font-extrabold ${iconCls}">${done ? '✓' : (late ? '!' : '•')}</button>`
+                  : `<span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 font-extrabold ${iconCls}">${done ? '✓' : (late ? '!' : '•')}</span>`
                 }
                 <div class="min-w-0 flex-1">
                   <div class="flex items-start justify-between gap-2">
