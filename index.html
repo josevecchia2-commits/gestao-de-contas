@@ -436,7 +436,7 @@
     function toDbStatus(st) {
       const s = normalizeStatus(st);
       if (s === 'pago') return 'paid';
-      if (s === 'atrasado') return 'overdue';
+      if (s === 'atrasado') return 'late';
       return 'pending';
     }
     function parseParcela(str) {
@@ -800,6 +800,30 @@
       return { rec, recPago, recRest: rec - recPago, desp, despPago, despRest: desp - despPago, saldo: rec - desp };
     }
 
+    // Saldo "banco": sobra de cada mês acumula para o próximo e é abatida quando contas são marcadas como Pagas
+    function getCumulativeBankStats(targetMonth) {
+      const maxM = Math.max(targetMonth, ...(state.mesItems || []).map((x) => Number(x.mes || 0)));
+      let carryIn = 0;
+      const byMonth = {};
+      for (let m = 0; m <= maxM; m++) {
+        const t = getMonthTotals(m);
+        const openingBalance = carryIn;
+        const projectedEnd = openingBalance + t.saldo;
+        // Efetivo: entradas pagas + saldo anterior - despesas pagas
+        const currentBankBalance = openingBalance + t.recPago - t.despPago;
+        byMonth[m] = {
+          openingBalance,
+          monthNet: t.saldo,
+          projectedEnd,
+          currentBankBalance,
+          paidOut: t.despPago,
+          receivedIn: t.recPago
+        };
+        carryIn = projectedEnd;
+      }
+      return byMonth[targetMonth] || { openingBalance: 0, monthNet: 0, projectedEnd: 0, currentBankBalance: 0, paidOut: 0, receivedIn: 0 };
+    }
+
     function statusBadgeHtml(st) {
       const s = normalizeStatus(st);
       if (s === 'pago') return `<span class="inline-flex items-center rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">✓ Pago</span>`;
@@ -921,6 +945,12 @@
               </button>
             `).join('')}
           </div>
+          <div class="rounded-3xl border border-amber-200/80 bg-amber-50/70 p-5 shadow-soft">
+            <h2 class="text-sm font-extrabold text-amber-950">SQL para liberar "Atrasado" no Supabase</h2>
+            <p class="mt-1 text-xs text-amber-900/80">Se ainda aparecer erro de <code>transactions_status_check</code> ao marcar Atrasado, rode este comando no SQL Editor do Supabase:</p>
+            <pre class="mt-2.5 overflow-x-auto rounded-2xl bg-slate-900 p-3 text-[11px] text-emerald-300">ALTER TABLE public.transactions DROP CONSTRAINT IF EXISTS transactions_status_check;
+ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (status IN ('pending', 'paid', 'overdue', 'late'));</pre>
+          </div>
         </section>
       `;
     }
@@ -938,6 +968,24 @@
       return `
         <section class="space-y-4">
           <div class="no-scrollbar flex gap-2 overflow-x-auto pb-1">${pills}</div>
+          ${(() => {
+            const bank = getCumulativeBankStats(m);
+            return `
+              <div class="rounded-3xl border border-indigo-200/80 bg-gradient-to-r from-slate-900 via-indigo-950 to-violet-950 p-4 text-white shadow-card">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">🏦 Saldo em Conta (Acumulativo)</p>
+                    <p class="mt-0.5 text-2xl font-extrabold tracking-tight ${bank.currentBankBalance >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${brl(bank.currentBankBalance)}</p>
+                  </div>
+                  <div class="text-right text-[11px]">
+                    <p class="text-indigo-200/80">Veio do mês ant.: <strong class="text-white">${brl(bank.openingBalance)}</strong></p>
+                    <p class="text-indigo-200/80">Projeção fim do mês: <strong class="${bank.projectedEnd >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${brl(bank.projectedEnd)}</strong></p>
+                  </div>
+                </div>
+                <p class="mt-2 text-[11px] text-indigo-200/90">Entradas pagas (${brl(bank.receivedIn)}) + saldo anterior − Contas pagas (${brl(bank.paidOut)})</p>
+              </div>
+            `;
+          })()}
           <div class="rounded-3xl border border-violet-100 bg-gradient-to-br from-violet-50 via-purple-50/70 to-indigo-50/60 p-4 shadow-card">
             <p class="text-[11px] font-extrabold uppercase tracking-wide text-violet-700">MEU CONTROLE · ${monthYearLabel(m).toUpperCase()}</p>
             <p class="mt-1 text-3xl font-extrabold tracking-tight text-violet-900">${brl(tot.saldo)}</p>
