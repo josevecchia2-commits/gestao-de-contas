@@ -765,8 +765,9 @@
           const prevNotifId = (state.notifications || [])[0]?.id;
           const prevMsgCount = (state.messages || []).length;
           loadSharedState().then(() => {
-            const newTop = (state.notifications || [])[0];
-            if (newTop && newTop.id !== prevNotifId && newTop.actor !== (currentProfile?.nome || currentProfile?.role)) {
+            const myNotifs = getMyVisibleNotifications();
+            const newTop = myNotifs[0];
+            if (newTop && newTop.id !== prevNotifId && newTop.actorRole !== (currentProfile?.role || '')) {
               triggerBrowserNotification(newTop.title, newTop.body);
               showToast('🔔 ' + newTop.title);
             }
@@ -794,7 +795,8 @@
       render();
       await persistTransaction(scope, item);
       const labelSt = item.status === 'pago' ? 'PAGA' : (item.status === 'atrasado' ? 'ATRASADA' : 'PENDENTE');
-      pushNotification(`Atualização de conta`, `"${item.desc}" (${brl(item.valor)}) marcada como ${labelSt}`, item.status);
+      const targetOwner = scope === 'mes' ? 'admin' : (item.personId || scope.replace('person:', ''));
+      pushNotification(`Atualização de conta`, `"${item.desc}" (${brl(item.valor)}) marcada como ${labelSt}`, item.status, targetOwner);
       await saveSharedState();
       showToast('✓ Status atualizado');
     }
@@ -1332,21 +1334,30 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
     }
 
 
-    function pushNotification(title, body, kind = 'info') {
+    function pushNotification(title, body, kind = 'info', targetRole = null) {
       const entry = {
         id: 'n-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         title,
         body,
         kind,
+        targetRole: targetRole || null,
+        deletedBy: [],
         createdAt: new Date().toISOString(),
-        actor: currentProfile?.nome || currentProfile?.role || 'Sistema'
+        actor: currentProfile?.nome || currentProfile?.role || 'Sistema',
+        actorRole: currentProfile?.role || ''
       };
-      state.notifications = [entry, ...(state.notifications || [])].slice(0, 60);
+      state.notifications = [entry, ...(state.notifications || [])].slice(0, 80);
       saveState();
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try { new Notification(title, { body }); } catch {}
-      }
       renderNotificationsBanner();
+    }
+
+    function getMyVisibleNotifications() {
+      const myRole = currentProfile?.role || '';
+      return (state.notifications || []).filter((n) => {
+        if (Array.isArray(n.deletedBy) && n.deletedBy.includes(myRole)) return false;
+        if (isAdmin()) return true;
+        return n.targetRole === myRole;
+      });
     }
 
     function renderNotificationsBanner() {
@@ -1357,12 +1368,12 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
     }
 
     function getMyVisibleMessages(peerFilter = null) {
-      const all = state.messages || [];
+      const myRole = currentProfile?.role || '';
+      const all = (state.messages || []).filter((m) => !(Array.isArray(m.deletedBy) && m.deletedBy.includes(myRole)));
       if (isAdmin()) {
         const peer = peerFilter || activeChatPeer || 'milena';
         return all.filter((m) => (m.thread === peer) || (!m.thread && String(m.sender || '').toLowerCase() === peer));
       }
-      const myRole = currentProfile?.role || '';
       return all.filter((m) => m.thread === myRole || (!m.thread && String(m.sender || '').toLowerCase() === myRole));
     }
 
@@ -1421,29 +1432,35 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
     }
 
     async function deleteChatMessage(id) {
-      state.messages = (state.messages || []).filter((m) => String(m.id) !== String(id));
+      const myRole = currentProfile?.role || '';
+      const m = (state.messages || []).find((x) => String(x.id) === String(id));
+      if (!m) return;
+      if (!Array.isArray(m.deletedBy)) m.deletedBy = [];
+      if (!m.deletedBy.includes(myRole)) m.deletedBy.push(myRole);
       saveState();
       await saveSharedState(true);
       updateBadges();
       renderChatContacts();
       renderChatMessages();
-      showToast('Mensagem apagada');
+      showToast('Mensagem apagada para você');
     }
 
     async function clearCurrentChatThread() {
-      const peer = isAdmin() ? (activeChatPeer || 'milena') : (currentProfile?.role || '');
       const visible = getMyVisibleMessages();
       if (!visible.length) return;
-      if (!confirm('Apagar todas as mensagens desta conversa?')) return;
-      const idsToRemove = new Set(visible.map((m) => String(m.id)));
-      state.messages = (state.messages || []).filter((m) => !idsToRemove.has(String(m.id)));
+      if (!confirm('Apagar esta conversa apenas para você?')) return;
+      const myRole = currentProfile?.role || '';
+      for (const m of visible) {
+        if (!Array.isArray(m.deletedBy)) m.deletedBy = [];
+        if (!m.deletedBy.includes(myRole)) m.deletedBy.push(myRole);
+      }
       saveState();
-      localStorage.setItem('read_msg_count_2027', String(getMyVisibleMessages().length));
+      localStorage.setItem('read_msg_count_2027', '0');
       await saveSharedState(true);
       updateBadges();
       renderChatContacts();
       renderChatMessages();
-      showToast('✓ Conversa apagada');
+      showToast('✓ Conversa apagada para você');
     }
 
     function renderChatMessages() {
@@ -1478,7 +1495,7 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
     function getReadMsgCount() { return Number(localStorage.getItem('read_msg_count_2027') || 0); }
 
     function updateBadges() {
-      const totalNotif = (state.notifications || []).length;
+      const totalNotif = getMyVisibleNotifications().length;
       const unreadNotif = Math.max(0, totalNotif - getReadNotifCount());
       const bellBadge = document.getElementById('bell-badge');
       if (bellBadge) {
@@ -1537,37 +1554,46 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
     }
 
     function markAllNotifsRead() {
-      localStorage.setItem('read_notif_count_2027', String((state.notifications || []).length));
+      localStorage.setItem('read_notif_count_2027', String(getMyVisibleNotifications().length));
       updateBadges();
       showToast('✓ Notificações marcadas como lidas');
     }
 
     async function deleteNotification(id) {
-      state.notifications = (state.notifications || []).filter((n) => String(n.id) !== String(id));
+      const myRole = currentProfile?.role || '';
+      const n = (state.notifications || []).find((x) => String(x.id) === String(id));
+      if (!n) return;
+      if (!Array.isArray(n.deletedBy)) n.deletedBy = [];
+      if (!n.deletedBy.includes(myRole)) n.deletedBy.push(myRole);
       saveState();
-      localStorage.setItem('read_notif_count_2027', String(state.notifications.length));
+      localStorage.setItem('read_notif_count_2027', String(getMyVisibleNotifications().length));
       await saveSharedState(true);
       updateBadges();
       renderNotificationsList();
-      showToast('Notificação apagada');
+      showToast('Notificação apagada para você');
     }
 
     async function clearAllNotifications() {
-      if (!(state.notifications || []).length) return;
-      if (!confirm('Apagar todas as notificações?')) return;
-      state.notifications = [];
+      const visible = getMyVisibleNotifications();
+      if (!visible.length) return;
+      if (!confirm('Apagar todas as notificações para você?')) return;
+      const myRole = currentProfile?.role || '';
+      for (const n of visible) {
+        if (!Array.isArray(n.deletedBy)) n.deletedBy = [];
+        if (!n.deletedBy.includes(myRole)) n.deletedBy.push(myRole);
+      }
       saveState();
       localStorage.setItem('read_notif_count_2027', '0');
       await saveSharedState(true);
       updateBadges();
       renderNotificationsList();
-      showToast('✓ Notificações apagadas');
+      showToast('✓ Suas notificações foram apagadas');
     }
 
     function renderNotificationsList() {
       const box = document.getElementById('notif-list');
       if (!box) return;
-      const list = state.notifications || [];
+      const list = getMyVisibleNotifications();
       box.innerHTML = list.length ? list.map((n) => `
         <div class="rounded-2xl border border-slate-200/80 bg-slate-50 p-3 text-xs">
           <div class="flex items-start justify-between gap-2">
@@ -1602,7 +1628,8 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
         text: msgText,
         createdAt: new Date().toISOString()
       }];
-      pushNotification(kind === 'erro' ? '⚠️ Relato de erro' : '❓ Dúvida sobre conta', `${sender}: ${msgText}`, kind);
+      const notifTarget = isAdmin() ? myThread : 'admin';
+      pushNotification(kind === 'erro' ? '⚠️ Relato de erro' : '❓ Dúvida sobre conta', `${sender}: ${msgText}`, kind, notifTarget);
       await saveSharedState(true);
       updateBadges();
       const phone = String(state.whatsappNumber || '5517991852406').replace(/\D/g, '');
@@ -1610,23 +1637,41 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
       window.open(`https://wa.me/${phone}?text=${waText}`, '_blank', 'noopener');
     }
 
-    function renderDueDateAlerts() {
-      const banner = document.getElementById('due-alert-banner');
-      if (!banner || !currentProfile) return;
+    function checkDueAndLateNotifications() {
+      if (!currentProfile) return;
+      const myRole = currentProfile.role;
       const todayDay = new Date().getDate();
-      const pool = isAdmin() ? [...state.mesItems, ...state.personItems] : state.personItems.filter((x) => x.personId === currentProfile.role);
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const pool = isAdmin() ? [...state.mesItems, ...state.personItems] : state.personItems.filter((x) => x.personId === myRole);
       const dueSoon = pool.filter((it) => {
         if (normalizeStatus(it.status) === 'pago') return false;
         const days = [...String(it.data || '').matchAll(/\b(\d{1,2})\b/g)].map((m) => parseInt(m[1], 10));
-        return days.some((d) => Math.abs(d - todayDay) <= 2);
+        return days.some((d) => d >= todayDay && d - todayDay <= 2);
       });
       const lateItems = pool.filter((it) => normalizeStatus(it.status) === 'atrasado');
-      if (!dueSoon.length && !lateItems.length) { banner.classList.add('hidden'); renderNotificationsBanner(); return; }
-      const parts = [];
-      if (lateItems.length) parts.push(`🚨 ${lateItems.length} conta(s) ATRASADA(S)`);
-      if (dueSoon.length) parts.push(`⏰ ${dueSoon.length} próxima(s) do vencimento (${brl(dueSoon.reduce((a, b) => a + Number(b.valor || 0), 0))})`);
-      banner.innerHTML = `<div class="flex items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-bold text-amber-900"><span>${parts.join(' · ')}</span><button type="button" onclick="openChatModal()" class="rounded-lg bg-amber-900 px-2.5 py-1 text-[10px] text-white">Chat</button></div>`;
-      banner.classList.remove('hidden');
+      const sentKey = `alert_sent_${myRole}_${todayKey}`;
+      if (sessionStorage.getItem(sentKey)) return;
+      if (lateItems.length) {
+        const msg = `${lateItems.length} conta(s) atrasada(s) (${brl(lateItems.reduce((a, b) => a + Number(b.valor || 0), 0))}).`;
+        pushNotification('🚨 Conta atrasada', msg, 'erro', myRole);
+        triggerBrowserNotification('🚨 Conta atrasada', msg);
+        sessionStorage.setItem(sentKey, '1');
+      }
+      if (dueSoon.length) {
+        const msg = `${dueSoon.length} conta(s) próxima(s) do vencimento (${brl(dueSoon.reduce((a, b) => a + Number(b.valor || 0), 0))}).`;
+        pushNotification('⏰ Próxima do vencimento', msg, 'duvida', myRole);
+        triggerBrowserNotification('⏰ Próxima do vencimento', msg);
+        sessionStorage.setItem(sentKey, '1');
+      }
+    }
+
+    function renderDueDateAlerts() {
+      const banner = document.getElementById('due-alert-banner');
+      if (banner) {
+        banner.innerHTML = '';
+        banner.classList.add('hidden');
+      }
+      checkDueAndLateNotifications();
       renderNotificationsBanner();
     }
 
@@ -1975,7 +2020,8 @@ ALTER TABLE public.transactions ADD CONSTRAINT transactions_status_check CHECK (
         text,
         createdAt: new Date().toISOString()
       }];
-      pushNotification(kind === 'erro' ? '⚠️ Erro reportado' : '❓ Nova dúvida', `${sender}: ${text}`, kind);
+      const notifTarget = isAdmin() ? myThread : 'admin';
+      pushNotification(kind === 'erro' ? '⚠️ Erro reportado' : (kind === 'duvida' ? '❓ Nova dúvida' : '💬 Nova mensagem'), `${sender}: ${text}`, kind, notifTarget);
       await saveSharedState(true);
       localStorage.setItem('read_msg_count_2027', String((state.messages || []).length));
       updateBadges();
